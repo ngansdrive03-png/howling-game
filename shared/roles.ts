@@ -1,0 +1,133 @@
+import {
+  CENTRE_CARD_COUNT,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  type AvatarId,
+  type RoleId,
+  type RoleMeta,
+} from './types';
+
+export { CENTRE_CARD_COUNT, MAX_PLAYERS, MIN_PLAYERS };
+
+export const AVATAR_IDS: readonly AvatarId[] = [
+  'wolf',
+  'moon',
+  'star',
+  'sun',
+  'leaf',
+  'flame',
+] as const;
+
+export const ROLE_IDS: readonly RoleId[] = [
+  'werewolf',
+  'minion',
+  'mason',
+  'seer',
+  'robber',
+  'troublemaker',
+  'drunk',
+  'insomniac',
+  'villager',
+  'hunter',
+  'tanner',
+  'doppelganger',
+] as const;
+
+export const ROLE_META: Record<RoleId, RoleMeta> = {
+  doppelganger: {
+    id: 'doppelganger',
+    team: 'copy',
+    teamBadge: 'copy',
+    nightOrder: 1,
+    maxCount: 1,
+    hasNightAction: true,
+  },
+  werewolf: {
+    id: 'werewolf',
+    team: 'werewolf',
+    teamBadge: 'werewolf',
+    nightOrder: 2,
+    maxCount: 3,
+    hasNightAction: true,
+  },
+  minion: {
+    id: 'minion',
+    team: 'werewolf',
+    teamBadge: 'werewolf',
+    nightOrder: 3,
+    maxCount: 1,
+    hasNightAction: true,
+  },
+  mason: {
+    id: 'mason',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: 4,
+    maxCount: 2,
+    hasNightAction: true,
+  },
+  seer: {
+    id: 'seer',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: 5,
+    maxCount: 1,
+    hasNightAction: true,
+  },
+  robber: {
+    id: 'robber',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: 6,
+    maxCount: 1,
+    hasNightAction: true,
+  },
+  troublemaker: {
+    id: 'troublemaker',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: 7,
+    maxCount: 1,
+    hasNightAction: true,
+  },
+  drunk: {
+    id: 'drunk',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: 8,
+    maxCount: 1,
+    hasNightAction: true,
+  },
+  insomniac: {
+    id: 'insomniac',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: 9,
+    maxCount: 1,
+    hasNightAction: true,
+  },
+  villager: {
+    id: 'villager',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: null,
+    maxCount: 6,
+    hasNightAction: false,
+  },
+  hunter: {
+    id: 'hunter',
+    team: 'village',
+    teamBadge: 'village',
+    nightOrder: null,
+    maxCount: 1,
+    hasNightAction: false,
+  },
+  tanner: {
+    id: 'tanner',
+    team: 'tanner',
+    teamBadge: 'solo',
+    nightOrder: null,
+    maxCount: 1,
+    hasNightAction: false,
+  },
+};

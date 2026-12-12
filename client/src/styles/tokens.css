@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  /* Primary */
+  --primitive-purple: #c6baf0;
+  --primitive-gold: #d9b879;
+  --primitive-green: #99c9b6;
+  --primitive-ink: #f2f0f8;
+  --primitive-muted: #a3adc4;
+  --primitive-border: #30364b;
+  --primitive-surface: #131827;
+  --primitive-bg: #090c16;
+  --primitive-white: #ffffff;
+  --primitive-grey: #575d6e;
+
+  /* Alias / Semantic / Theme */
+  --color-background-primary: #090c16;
+  --color-surface-primary: #131827;
+  --color-border-primary: #30364b;
+  --color-border-select: #c6baf0;
+  --color-contents-primary: #f2f0f8;
+  --color-contents-secondary: #a3adc4;
+  --color-contents-accent: #d9b879;
+  --color-contents-select: #c6baf0;
+  --color-role-silhouette: #b5adc9;
+  --color-role-inset: #333047;
+  --color-role-medallion: #27243d;
+  --color-role-outer: #514761;
+  --color-role-inner: #746181;
+  --color-button-primary-bg: #c6baf0;
+  --color-button-primary-label: #090c16;
+  --color-button-secondary-bg: #131827;
+  --color-button-secondary-label: #f2f0f8;
+  --color-button-secondary-border: #30364b;
+  --color-button-disable-bg: #131827;
+  --color-button-accent-bg: #24213c;
+  --color-button-disable-label: #575d6e;
+  --color-button-disable-icon: #575d6e;
+  --color-button-accent-label: #c6baf0;
+  --color-avatar-bg: #272e3a;
+  --color-avatar-border-default: #41465d;
+  --color-avatar-border-select: #c6baf0;
+  --color-avatar-colour-purple: #c6baf0;
+  --color-avatar-colour-gold: #d9b879;
+  --color-avatar-colour-green: #99c9b6;
+  --color-tag-bg: #24213c;
+  --color-tag-label: #c6baf0;
+  --color-tag-icon: #c6baf0;
+  --color-input-bg: #131827;
+  --color-icon-primary: #c6baf0;
+  --color-icon-pending-bg: #40341d;
+  --color-input-border-default: #30364b;
+  --color-icon-secondary: #99c9b6;
+  --color-icon-accent: #d9b879;
+  --color-icon-white: #f2f0f8;
+  --color-icon-grey: #a3adc4;
+  --color-icon-pending-pending: #d9b879;
+  --color-input-border-select: #c6baf0;
+  --color-input-ready-status-ready: #99c9b6;
+  --color-input-text-primary: #f2f0f8;
+  --color-input-ready-status-away: #d9b879;
+  --color-input-text-secondary: #a3adc4;
+  --color-input-text-accent: #d9b879;
+  --color-icon-success-bg: #223a35;
+  --color-icon-success-success: #99c9b6;
+  --color-status-success: #2fd687;
+  --color-status-error: #ff5a48;
+  --color-status-caution: #ffc73c;
+  --color-status-information: #3889ff;
+
+  /* Typography */
+  --type-font-family-primary: 'Parastoo', 'Lora', Georgia, serif;
+  --type-font-family-secondary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --type-font-family-tertiary: 'Bona Nova SC', 'Lora', Georgia, serif;
+  --type-font-weight-bold: 600;
+  --type-font-weight-med: 500;
+  --type-font-weight-reg: 400;
+  --type-font-size-3xl: 38px;
+  --type-font-size-2xl: 34px;
+  --type-font-size-lg: 28px;
+  --type-font-size-md: 16px;
+  --type-font-size-sm: 14px;
+  --type-font-size-xs: 12px;
+  --type-font-size-2xs: 11px;
+  --type-font-size-3xs: 10px;
+  --type-font-height-3xl: 33.043479919433594px;
+  --type-font-height-2xl: 42.5px;
+  --type-font-height-lg: 35px;
+  --type-font-height-md: 24px;
+  --type-font-height-sm: 21px;
+  --type-font-height-xs: 18px;
+  --type-font-height-2xs: 16.5px;
+  --type-font-height-3xs: 15px;
+
+  /* Space */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Corner */
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-100: 100px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-background-primary);
+    color: var(--color-contents-primary);
+    font-family: var(--type-font-family-secondary);
+    min-height: 100dvh;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Touch target expansion (>= 44x44px invisible hit area for compact pills/steppers) */
+.touch-target {
+  position: relative;
+}
+.touch-target::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  width: 100%;
+  height: 100%;
+}
