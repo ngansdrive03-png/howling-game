@@ -1,0 +1,81 @@
+:root {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--color-background-primary);
+  color: var(--color-contents-primary);
+  font-family: var(--type-font-family-secondary);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: rgba(198, 186, 240, 0.28);
+  color: var(--color-contents-primary);
+}
+
+::-moz-selection {
+  background-color: rgba(198, 186, 240, 0.28);
+  color: var(--color-contents-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-border-select);
+  outline-offset: 2px;
+}
+
+/* Subtle dark nocturnal scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-primary) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-primary);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primitive-grey);
+}
+
+@layer utilities {
+  .font-serif-display {
+    font-family: var(--type-font-family-primary);
+  }
+
+  .font-sc-display {
+    font-family: var(--type-font-family-tertiary);
+  }
+
+  .font-sans-ui {
+    font-family: var(--type-font-family-secondary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
