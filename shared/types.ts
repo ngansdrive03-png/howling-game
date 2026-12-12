@@ -212,6 +212,7 @@ export interface RoomState {
   roundNumber: number;
   createdAt: number;
   lastActivityAt: number;
+  closedReason?: 'host_left' | 'idle_timeout';
 }
 
 export interface RevealPlayerView {
