@@ -2,5 +2,6 @@ node_modules/
 dist/
 client/dist/
 .superpowers/
+.tools/
 .DS_Store
 *.log
