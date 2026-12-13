@@ -66,7 +66,7 @@ export function PlayerCard({
 
   return (
     <div
-      className={`bg-[var(--color-input-bg)] border border-[var(--color-input-border-default)] rounded-[var(--radius-12)] pl-[10px] pr-[12px] py-[8px] min-h-[68px] flex items-center gap-[10px] min-w-0 ${className}`}
+      className={`bg-[var(--color-input-bg)] border border-[var(--color-input-border-default)] rounded-[var(--radius-12)] px-[10px] py-[8px] min-h-[68px] flex items-center gap-[8px] min-w-0 ${className}`}
     >
       <img
         src={AVATAR_ASSETS[player.avatar]}

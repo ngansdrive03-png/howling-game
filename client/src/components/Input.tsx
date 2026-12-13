@@ -41,10 +41,10 @@ export function Input({
         id={inputId}
         aria-invalid={hasError || undefined}
         aria-describedby={message ? messageId : undefined}
-        className={`w-full bg-[var(--color-input-bg)] rounded-[var(--radius-12)] p-[16px] text-[16px] leading-[24px] font-normal text-[var(--color-contents-primary)] placeholder:text-[var(--primitive-grey)] border transition-colors outline-none focus-visible:outline-none ${
+        className={`w-full bg-[var(--color-input-bg)] rounded-[var(--radius-12)] p-[16px] text-[16px] leading-[24px] font-normal placeholder:text-[var(--primitive-grey)] border transition-colors outline-none focus-visible:outline-none ${
           hasError
-            ? 'border-[var(--color-status-error)] focus:border-[var(--color-status-error)]'
-            : 'border-[var(--color-input-border-default)] focus:border-[var(--color-input-border-select)]'
+            ? 'border-[var(--color-status-error)] focus:border-[var(--color-status-error)] text-[var(--color-status-error)]'
+            : 'border-[var(--color-input-border-default)] focus:border-[var(--color-input-border-select)] text-[var(--color-contents-primary)]'
         } ${className}`}
         {...rest}
       />
