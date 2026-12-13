@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/Button';
 import { NavBar } from '@/components/NavBar';
-import { PhasesBar } from '@/components/PhasesBar';
 import { useGameSocket } from '@/hooks/useGameSocket';
 import { LanguageProvider, useLanguage } from '@/hooks/useLanguage';
 import { CreateRoomScreen } from '@/screens/CreateRoomScreen';
+import { DayDiscussionScreen } from '@/screens/DayDiscussionScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { JoinRoomScreen, normalizeRoomCode } from '@/screens/JoinRoomScreen';
 import { LobbyScreen } from '@/screens/LobbyScreen';
+import { NightScreen } from '@/screens/NightScreen';
+import { ResultsScreen } from '@/screens/ResultsScreen';
 import { RoleRevealScreen } from '@/screens/RoleRevealScreen';
-import type { PlayerView } from '@shared/types';
+import { VotingScreen } from '@/screens/VotingScreen';
 
 type EntryRoute = 'home' | 'create' | 'join';
 
@@ -34,45 +35,6 @@ function clearRoomCodeFromUrl(): void {
   }
 }
 
-interface PhasePlaceholderProps {
-  playerView: PlayerView;
-  onLeaveRoom: () => void;
-  onPlayAgain: () => void;
-}
-
-function PhasePlaceholder({ playerView, onLeaveRoom, onPlayAgain }: PhasePlaceholderProps) {
-  const { t } = useLanguage();
-  const isResults = playerView.phase === 'RESULTS';
-  const activeStep =
-    playerView.phase === 'NIGHT' || playerView.phase === 'DISCUSS' || playerView.phase === 'VOTE'
-      ? playerView.phase
-      : 'VOTE';
-
-  return (
-    <div className="flex-1 flex flex-col w-full bg-[var(--color-background-primary)]">
-      {isResults ? (
-        <NavBar variant="leave" onLeave={onLeaveRoom} />
-      ) : (
-        <NavBar variant="roomCode" roomCode={playerView.code} />
-      )}
-      {!isResults && <PhasesBar activePhase={activeStep} className="px-[25px]" />}
-      <main className="flex-1 px-[25px] py-[32px] flex flex-col items-center justify-center text-center gap-[16px]">
-        <h1 className="font-serif-display text-[34px] leading-[42.5px] font-medium text-[var(--color-contents-primary)]">
-          {playerView.phase}
-        </h1>
-        <p className="text-[14px] leading-[21px] text-[var(--color-contents-secondary)]">
-          {playerView.code}
-        </p>
-        {isResults && playerView.isHost && (
-          <Button variant="primary" onClick={onPlayAgain}>
-            {t('results.ctaHost')}
-          </Button>
-        )}
-      </main>
-    </div>
-  );
-}
-
 function AppShell() {
   const { locale, t } = useLanguage();
   const {
@@ -87,6 +49,10 @@ function AppShell() {
     updateRoles,
     startGame,
     markRevealReady,
+    submitNightAction,
+    hideNightScreen,
+    endDiscussionEarly,
+    submitVote,
     playAgain,
   } = useGameSocket();
 
@@ -188,14 +154,29 @@ function AppShell() {
     content = (
       <RoleRevealScreen playerView={playerView} onMarkRevealReady={markRevealReady} />
     );
+  } else if (playerView.phase === 'NIGHT') {
+    content = (
+      <NightScreen
+        playerView={playerView}
+        onSubmitNightAction={submitNightAction}
+        onHideNightScreen={hideNightScreen}
+      />
+    );
+  } else if (playerView.phase === 'DISCUSS') {
+    content = (
+      <DayDiscussionScreen
+        playerView={playerView}
+        onEndDiscussionEarly={endDiscussionEarly}
+      />
+    );
+  } else if (playerView.phase === 'VOTE') {
+    content = <VotingScreen playerView={playerView} onSubmitVote={submitVote} />;
   } else {
     content = (
-      <PhasePlaceholder
+      <ResultsScreen
         playerView={playerView}
         onLeaveRoom={handleLeaveRoom}
-        onPlayAgain={() => {
-          void playAgain();
-        }}
+        onPlayAgain={playAgain}
       />
     );
   }
