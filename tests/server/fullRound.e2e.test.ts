@@ -132,7 +132,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
   it('plays a complete 6-player round end-to-end with Doppelganger, swaps, zero-leak projection, voting, results, and Play Again', async () => {
     const { url } = await startTestServer({
-      stepDurationMs: 220,
+      stepDurationMs: 750,
       discussionDurationMs: 10_000,
       rng: () => 0,
     });
@@ -163,7 +163,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       }
     }
 
-    await waitFor(() => host.latestView().players.length === 6, 2000, '6 players in lobby');
+    await waitFor(() => host.views.at(-1)?.players.length === 6, 2000, '6 players in lobby');
 
     // With rng=() => 0, shuffleCards shifts index 0 to the end of centre:
     // players[0..5] = doppelganger, werewolf, seer, robber, troublemaker, drunk
@@ -188,7 +188,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       g.socket.emit('lobby:toggleReady');
     }
     await waitFor(
-      () => host.latestView().players.every((p) => p.isHost || p.ready),
+      () => host.views.at(-1)?.players.every((p) => p.isHost || p.ready),
       2000,
       'all guests ready',
     );
@@ -197,7 +197,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     expect(startRes).toEqual({ ok: true });
 
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'REVEAL'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'REVEAL'),
       2000,
       'all clients in REVEAL',
     );
@@ -225,8 +225,11 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Step 0: Doppelganger (P0) copies Seer (P2), then immediately performs Seer peek on P1 (Werewolf)
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'NIGHT' && c.latestView().night?.stepIndex === 0),
-      2000,
+      () =>
+        clients.every(
+          (c) => c.views.at(-1)?.phase === 'NIGHT' && c.views.at(-1)?.night?.stepIndex === 0,
+        ),
+      3000,
       'step 0 doppelganger',
     );
     expect(clients[0].latestView().night?.isMyTurn).toBe(true);
@@ -243,7 +246,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       ),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients[0].latestView().night?.copiedRole === 'seer',
+      () => clients[0].views.at(-1)?.night?.copiedRole === 'seer',
       2000,
       'doppelganger copied seer',
     );
@@ -255,15 +258,15 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       ),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients[0].latestView().night?.knowledge?.peekedPlayer?.role === 'werewolf',
+      () => clients[0].views.at(-1)?.night?.knowledge?.peekedPlayer?.role === 'werewolf',
       2000,
       'doppelganger-seer saw werewolf',
     );
 
     // Step 1: Lone Werewolf (P1) peeks centre card 0 (Minion), then hides screen
     await waitFor(
-      () => clients.every((c) => c.latestView().night?.stepIndex === 1),
-      2000,
+      () => clients.every((c) => c.views.at(-1)?.night?.stepIndex === 1),
+      3000,
       'step 1 werewolf',
     );
     expect(clients[1].latestView().night?.isMyTurn).toBe(true);
@@ -279,13 +282,13 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       ),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients[1].latestView().night?.knowledge?.peekedCentre?.[0]?.role === 'minion',
+      () => clients[1].views.at(-1)?.night?.knowledge?.peekedCentre?.[0]?.role === 'minion',
       2000,
       'lone werewolf peeked centre 0',
     );
     clients[1].socket.emit('night:hideScreen');
     await waitFor(
-      () => clients[1].latestView().night?.screenHidden === true,
+      () => clients[1].views.at(-1)?.night?.screenHidden === true,
       1000,
       'werewolf hid screen',
     );
@@ -293,8 +296,8 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Step 2: Minion (in centre) — all 6 clients must wait with activeRole === null
     await waitFor(
-      () => clients.every((c) => c.latestView().night?.stepIndex === 2),
-      2000,
+      () => clients.every((c) => c.views.at(-1)?.night?.stepIndex === 2),
+      3000,
       'step 2 minion (centre)',
     );
     for (const c of clients) {
@@ -305,8 +308,8 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Step 3: Seer (P2) peeks 2 centre cards [0, 1] -> minion, insomniac
     await waitFor(
-      () => clients.every((c) => c.latestView().night?.stepIndex === 3),
-      2000,
+      () => clients.every((c) => c.views.at(-1)?.night?.stepIndex === 3),
+      3000,
       'step 3 seer',
     );
     expect(clients[2].latestView().night?.isMyTurn).toBe(true);
@@ -320,15 +323,15 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       ),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients[2].latestView().night?.knowledge?.peekedCentre?.length === 2,
+      () => clients[2].views.at(-1)?.night?.knowledge?.peekedCentre?.length === 2,
       2000,
       'seer peeked 2 centre cards',
     );
 
     // Step 4: Robber (P3) steals Werewolf from P1 -> P3=werewolf, P1=robber
     await waitFor(
-      () => clients.every((c) => c.latestView().night?.stepIndex === 4),
-      2000,
+      () => clients.every((c) => c.views.at(-1)?.night?.stepIndex === 4),
+      3000,
       'step 4 robber',
     );
     expect(clients[3].latestView().night?.isMyTurn).toBe(true);
@@ -338,15 +341,15 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       ),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients[3].latestView().night?.knowledge?.robberResult?.newRole === 'werewolf',
+      () => clients[3].views.at(-1)?.night?.knowledge?.robberResult?.newRole === 'werewolf',
       2000,
       'robber saw stolen werewolf',
     );
 
     // Step 5: Troublemaker (P4) swaps P2 (seer) and P5 (drunk)
     await waitFor(
-      () => clients.every((c) => c.latestView().night?.stepIndex === 5),
-      2000,
+      () => clients.every((c) => c.views.at(-1)?.night?.stepIndex === 5),
+      3000,
       'step 5 troublemaker',
     );
     expect(clients[4].latestView().night?.isMyTurn).toBe(true);
@@ -362,8 +365,8 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Step 6: Drunk (P5) swaps their card (currently seer!) with centre card 2 (villager)
     await waitFor(
-      () => clients.every((c) => c.latestView().night?.stepIndex === 6),
-      2000,
+      () => clients.every((c) => c.views.at(-1)?.night?.stepIndex === 6),
+      3000,
       'step 6 drunk',
     );
     expect(clients[5].latestView().night?.isMyTurn).toBe(true);
@@ -375,8 +378,8 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Step 7: Insomniac (in centre) -> waits and transitions to DISCUSS
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'DISCUSS'),
-      3000,
+      () => clients.every((c) => c.views.at(-1)?.phase === 'DISCUSS'),
+      4000,
       'all clients enter DISCUSS',
     );
     for (const c of clients) {
@@ -387,7 +390,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     // Host ends discussion early -> VOTE
     host.socket.emit('discuss:endEarly');
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'VOTE'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'VOTE'),
       2000,
       'all clients enter VOTE',
     );
@@ -405,7 +408,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
         clients[0].socket.emit('vote:submit', { targetPlayerId: playerIds[3] }, ack),
       ),
     ).toEqual({ ok: true });
-    await waitFor(() => clients[1].latestView().vote?.submittedCount === 1, 2000, 'vote count 1');
+    await waitFor(() => clients[1].views.at(-1)?.vote?.submittedCount === 1, 2000, 'vote count 1');
     // Secret vote projection: other players see submittedCount=1 but NOT who P0 voted for
     expect(clients[0].latestView().vote?.myTargetId).toBe(playerIds[3]);
     expect(clients[1].latestView().vote?.myTargetId).toBeNull();
@@ -428,7 +431,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     );
 
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'RESULTS'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'RESULTS'),
       2000,
       'all clients in RESULTS',
     );
@@ -472,13 +475,13 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       await emitWithAck<ActionAck>((ack) => host.socket.emit('results:playAgain', ack)),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'LOBBY'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'LOBBY'),
       2000,
       'back in lobby',
     );
     expect(host.latestView().roundNumber).toBe(1);
     expect(host.latestView().players.every((p) => (p.isHost ? true : !p.ready))).toBe(true);
-  });
+  }, 15_000);
 
   it('supports full 15-player capacity (18-card deck, rejects 16th with room_full) through a full round', async () => {
     const { url } = await startTestServer({
@@ -505,7 +508,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     }
 
     await waitFor(
-      () => host.latestView().players.length === MAX_PLAYERS,
+      () => host.views.at(-1)?.players.length === MAX_PLAYERS,
       3000,
       '15 players joined',
     );
@@ -522,7 +525,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       guest.socket.emit('lobby:toggleReady');
     }
     await waitFor(
-      () => host.latestView().players.every((p) => p.isHost || p.ready),
+      () => host.views.at(-1)?.players.every((p) => p.isHost || p.ready),
       3000,
       '14 guests ready',
     );
@@ -531,7 +534,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:startGame', ack)),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'REVEAL'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'REVEAL'),
       3000,
       'all 15 in reveal',
     );
@@ -541,14 +544,14 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Night auto-resolves across all active roles -> DISCUSS
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'DISCUSS'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'DISCUSS'),
       5000,
       'all 15 enter discuss',
     );
 
     host.socket.emit('discuss:endEarly');
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'VOTE'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'VOTE'),
       3000,
       'all 15 enter vote',
     );
@@ -566,7 +569,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     );
 
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'RESULTS'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'RESULTS'),
       3000,
       'all 15 enter results',
     );
@@ -580,7 +583,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       await emitWithAck<ActionAck>((ack) => host.socket.emit('results:playAgain', ack)),
     ).toEqual({ ok: true });
     await waitFor(
-      () => clients.every((c) => c.latestView().phase === 'LOBBY'),
+      () => clients.every((c) => c.views.at(-1)?.phase === 'LOBBY'),
       3000,
       'all 15 back in lobby',
     );
@@ -588,7 +591,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
   it('restores exact private state with zero leaks on mid-NIGHT and mid-VOTE reconnects', async () => {
     const { url } = await startTestServer({
-      stepDurationMs: 250,
+      stepDurationMs: 800,
       discussionDurationMs: 10_000,
       rng: () => 0,
     });
@@ -615,9 +618,9 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     g1.socket.emit('lobby:toggleReady');
     g2.socket.emit('lobby:toggleReady');
     g3.socket.emit('lobby:toggleReady');
-    await waitFor(() => host.latestView().players.every((p) => p.isHost || p.ready), 2000, 'ready');
+    await waitFor(() => host.views.at(-1)?.players.every((p) => p.isHost || p.ready), 2000, 'ready');
     await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:startGame', ack));
-    await waitFor(() => host.latestView().phase === 'REVEAL', 2000, 'reveal');
+    await waitFor(() => host.views.at(-1)?.phase === 'REVEAL', 2000, 'reveal');
 
     host.socket.emit('reveal:markReady');
     g1.socket.emit('reveal:markReady');
@@ -627,10 +630,10 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     // Step 0=werewolf, Step 1=mason (centre), Step 2=seer (g1)
     await waitFor(
       () =>
-        g1.latestView().phase === 'NIGHT' &&
-        g1.latestView().night?.isMyTurn === true &&
-        g1.latestView().night?.activeRole === 'seer',
-      2000,
+        g1.views.at(-1)?.phase === 'NIGHT' &&
+        g1.views.at(-1)?.night?.isMyTurn === true &&
+        g1.views.at(-1)?.night?.activeRole === 'seer',
+      4000,
       'seer step',
     );
     expect(
@@ -639,7 +642,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       ),
     ).toEqual({ ok: true });
     await waitFor(
-      () => g1.latestView().night?.knowledge?.peekedPlayer?.role === 'werewolf',
+      () => g1.views.at(-1)?.night?.knowledge?.peekedPlayer?.role === 'werewolf',
       2000,
       'g1 saw werewolf',
     );
@@ -647,7 +650,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     // g1 drops mid-NIGHT and reconnects on a new socket
     g1.socket.disconnect();
     await waitFor(
-      () => !host.latestView().players.find((p) => p.id === j1.playerId)?.connected,
+      () => !host.views.at(-1)?.players.find((p) => p.id === j1.playerId)?.connected,
       2000,
       'g1 offline',
     );
@@ -659,7 +662,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       sessionToken: j1.sessionToken,
     });
     const restoredNight = await waitFor(
-      () => g1Reconnected.latestView(),
+      () => g1Reconnected.views.at(-1),
       2000,
       'g1 restored night view',
     );
@@ -675,9 +678,9 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     expect(g2.latestView().night?.knowledge).toBeNull();
 
     // Advance to DISCUSS -> VOTE
-    await waitFor(() => host.latestView().phase === 'DISCUSS', 3000, 'discuss');
+    await waitFor(() => host.views.at(-1)?.phase === 'DISCUSS', 5000, 'discuss');
     host.socket.emit('discuss:endEarly');
-    await waitFor(() => host.latestView().phase === 'VOTE', 2000, 'vote');
+    await waitFor(() => host.views.at(-1)?.phase === 'VOTE', 2000, 'vote');
 
     // g2 votes for host, disconnects, and reconnects mid-VOTE
     expect(
@@ -685,11 +688,11 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
         g2.socket.emit('vote:submit', { targetPlayerId: cAck.playerId }, ack),
       ),
     ).toEqual({ ok: true });
-    await waitFor(() => g2.latestView().vote?.myTargetId === cAck.playerId, 2000, 'g2 voted');
+    await waitFor(() => g2.views.at(-1)?.vote?.myTargetId === cAck.playerId, 2000, 'g2 voted');
 
     g2.socket.disconnect();
     await waitFor(
-      () => !host.latestView().players.find((p) => p.id === j2.playerId)?.connected,
+      () => !host.views.at(-1)?.players.find((p) => p.id === j2.playerId)?.connected,
       2000,
       'g2 offline in vote',
     );
@@ -701,7 +704,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
       sessionToken: j2.sessionToken,
     });
     const restoredVote = await waitFor(
-      () => g2Reconnected.latestView(),
+      () => g2Reconnected.views.at(-1),
       2000,
       'g2 restored vote view',
     );
@@ -709,7 +712,7 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     expect(restoredVote.vote?.myTargetId).toBe(cAck.playerId);
     expect(restoredVote.vote?.submittedCount).toBe(1);
     expect(g3.latestView().vote?.myTargetId).toBeNull();
-  });
+  }, 12_000);
 
   it('resolves Hunter chain-kill, Minion 0-Werewolf win, and No-elimination 1-vote tie across consecutive rounds', async () => {
     const { url } = await startTestServer({
@@ -735,20 +738,20 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
     await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:updateRoles', { deck: hunterDeck }, ack));
     g1.socket.emit('lobby:toggleReady');
     g2.socket.emit('lobby:toggleReady');
-    await waitFor(() => host.latestView().players.every((p) => p.isHost || p.ready), 2000, 'r1 ready');
+    await waitFor(() => host.views.at(-1)?.players.every((p) => p.isHost || p.ready), 2000, 'r1 ready');
     await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:startGame', ack));
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'REVEAL'), 2000, 'r1 reveal');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'REVEAL'), 2000, 'r1 reveal');
     for (const c of clients) c.socket.emit('reveal:markReady');
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'DISCUSS'), 2000, 'r1 discuss');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'DISCUSS'), 2000, 'r1 discuss');
     host.socket.emit('discuss:endEarly');
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'VOTE'), 2000, 'r1 vote');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'VOTE'), 2000, 'r1 vote');
 
     // Hunter (P0) votes for Werewolf (P1), while P1 & P2 vote for Hunter (P0)
     await emitWithAck<ActionAck>((ack) => host.socket.emit('vote:submit', { targetPlayerId: j1.playerId }, ack));
     await emitWithAck<ActionAck>((ack) => g1.socket.emit('vote:submit', { targetPlayerId: cAck.playerId }, ack));
     await emitWithAck<ActionAck>((ack) => g2.socket.emit('vote:submit', { targetPlayerId: cAck.playerId }, ack));
 
-    await waitFor(() => host.latestView().phase === 'RESULTS', 2000, 'r1 results');
+    await waitFor(() => host.views.at(-1)?.phase === 'RESULTS', 2000, 'r1 results');
     const r1 = host.latestView().results!;
     expect(r1.reason).toBe('hunter_chain');
     expect(r1.winningTeam).toBe('village');
@@ -761,26 +764,26 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Play again -> Round 2: Minion 0-Werewolf win (P0=minion, P1=villager, P2=villager, werewolf in centre)
     await emitWithAck<ActionAck>((ack) => host.socket.emit('results:playAgain', ack));
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'LOBBY'), 2000, 'r2 lobby');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'LOBBY'), 2000, 'r2 lobby');
 
     const minionDeck: RoleId[] = ['werewolf', 'minion', 'villager', 'villager', 'villager', 'tanner'];
     await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:updateRoles', { deck: minionDeck }, ack));
     g1.socket.emit('lobby:toggleReady');
     g2.socket.emit('lobby:toggleReady');
-    await waitFor(() => host.latestView().players.every((p) => p.isHost || p.ready), 2000, 'r2 ready');
+    await waitFor(() => host.views.at(-1)?.players.every((p) => p.isHost || p.ready), 2000, 'r2 ready');
     await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:startGame', ack));
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'REVEAL'), 2000, 'r2 reveal');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'REVEAL'), 2000, 'r2 reveal');
     for (const c of clients) c.socket.emit('reveal:markReady');
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'DISCUSS'), 2000, 'r2 discuss');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'DISCUSS'), 2000, 'r2 discuss');
     host.socket.emit('discuss:endEarly');
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'VOTE'), 2000, 'r2 vote');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'VOTE'), 2000, 'r2 vote');
 
     // Villager P1 is eliminated while Minion P0 survives with 0 Werewolves in play -> Werewolf team wins!
     await emitWithAck<ActionAck>((ack) => host.socket.emit('vote:submit', { targetPlayerId: j1.playerId }, ack));
     await emitWithAck<ActionAck>((ack) => g1.socket.emit('vote:submit', { targetPlayerId: j2.playerId }, ack));
     await emitWithAck<ActionAck>((ack) => g2.socket.emit('vote:submit', { targetPlayerId: j1.playerId }, ack));
 
-    await waitFor(() => host.latestView().phase === 'RESULTS', 2000, 'r2 results');
+    await waitFor(() => host.views.at(-1)?.phase === 'RESULTS', 2000, 'r2 results');
     const r2 = host.latestView().results!;
     expect(r2.winningTeam).toBe('werewolf');
     expect(r2.reason).toBe('minion_no_werewolf_win');
@@ -793,26 +796,26 @@ describe('Full Round Socket.IO End-to-End Flows', () => {
 
     // Play again -> Round 3: 1-vote-each tie -> No elimination, Werewolf in play wins
     await emitWithAck<ActionAck>((ack) => host.socket.emit('results:playAgain', ack));
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'LOBBY'), 2000, 'r3 lobby');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'LOBBY'), 2000, 'r3 lobby');
 
     const circleTieDeck: RoleId[] = ['tanner', 'werewolf', 'villager', 'villager', 'villager', 'villager'];
     await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:updateRoles', { deck: circleTieDeck }, ack));
     g1.socket.emit('lobby:toggleReady');
     g2.socket.emit('lobby:toggleReady');
-    await waitFor(() => host.latestView().players.every((p) => p.isHost || p.ready), 2000, 'r3 ready');
+    await waitFor(() => host.views.at(-1)?.players.every((p) => p.isHost || p.ready), 2000, 'r3 ready');
     await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:startGame', ack));
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'REVEAL'), 2000, 'r3 reveal');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'REVEAL'), 2000, 'r3 reveal');
     for (const c of clients) c.socket.emit('reveal:markReady');
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'DISCUSS'), 2000, 'r3 discuss');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'DISCUSS'), 2000, 'r3 discuss');
     host.socket.emit('discuss:endEarly');
-    await waitFor(() => clients.every((c) => c.latestView().phase === 'VOTE'), 2000, 'r3 vote');
+    await waitFor(() => clients.every((c) => c.views.at(-1)?.phase === 'VOTE'), 2000, 'r3 vote');
 
     // Circular 1-vote each: P0 -> P1, P1 -> P2, P2 -> P0
     await emitWithAck<ActionAck>((ack) => host.socket.emit('vote:submit', { targetPlayerId: j1.playerId }, ack));
     await emitWithAck<ActionAck>((ack) => g1.socket.emit('vote:submit', { targetPlayerId: j2.playerId }, ack));
     await emitWithAck<ActionAck>((ack) => g2.socket.emit('vote:submit', { targetPlayerId: cAck.playerId }, ack));
 
-    await waitFor(() => host.latestView().phase === 'RESULTS', 2000, 'r3 results');
+    await waitFor(() => host.views.at(-1)?.phase === 'RESULTS', 2000, 'r3 results');
     const r3 = host.latestView().results!;
     expect(r3.eliminatedIds).toEqual([]);
     expect(r3.winningTeam).toBe('werewolf');

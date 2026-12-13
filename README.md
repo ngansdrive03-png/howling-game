@@ -17,7 +17,7 @@ npm run build
 npm start
 ```
 
-> **Using the bundled Node on Mac?** If your Mac doesn't have Node.js installed globally yet, run this once in your Terminal window first:
+> **Don't have Node.js installed globally?** If this folder includes a local Node runtime under `.tools/node/bin`, run this once in your Terminal window first:
 >
 > ```bash
 > export PATH="$PWD/.tools/node/bin:$PATH"
@@ -36,8 +36,8 @@ Howling server listening on http://0.0.0.0:3001
 ### Getting everyone into the room
 1. Open the **`Wi-Fi:`** URL (for example `http://192.168.1.42:3001`) on your phone in Safari or Chrome and tap **Create room**.
 2. Tap **Share invite** to copy a direct link (it auto-fills the 4-letter room code on friends' phones), or just read the 4-letter code aloud.
-3. Have friends open that same **`Wi-Fi:`** link on their phones, tap **Join room**, pick an avatar, and tap **I'm ready**.
-4. Tap **Edit roles** if you want to customise the deck (`players + 3` centre cards), then tap **Start game**.
+3. Have friends open that same **`Wi-Fi:`** link (or the **Share invite** URL) on their phones, tap **Join room**, enter the 4-letter code (if not using the invite link) and a nickname, pick an avatar, and tap **I'm ready**.
+4. Tap **Edit roles** if you want to customise the deck (`players + 3` cards total — 3 go in the centre), then tap **Start game**.
 
 > **Troubleshooting Wi-Fi on macOS:** If friends can't reach the `Wi-Fi:` link, check if macOS asks to allow incoming connections for `node` / `tsx`, or briefly check **System Settings → Network → Firewall**. Also double-check you aren't on a guest Wi-Fi network that isolates devices from each other.
 

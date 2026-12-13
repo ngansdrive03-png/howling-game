@@ -225,20 +225,35 @@ if (isExecutedDirectly()) {
   const port = Number(process.env.PORT) || 3001;
   const host = process.env.HOST || '0.0.0.0';
   const server = createGameServer();
-  server.listen(port, host).then((boundPort) => {
-    console.log(`Howling server listening on http://${host}:${boundPort}`);
-    console.log(`  Local:   http://localhost:${boundPort}`);
-    const lanUrls = getLocalLanUrls(boundPort);
-    for (const lanUrl of lanUrls) {
-      console.log(`  Wi-Fi:   ${lanUrl}`);
-    }
-    if (process.env.NODE_ENV === 'production') {
-      const indexHtmlPath = path.resolve(currentDirPath, '../client/dist/index.html');
-      if (!fs.existsSync(indexHtmlPath)) {
-        console.warn(
-          `  Warning: client build missing at ${indexHtmlPath}. Run "npm run build" first.`,
-        );
+  server
+    .listen(port, host)
+    .then((boundPort) => {
+      const localHost = host === '0.0.0.0' || host === '::' ? 'localhost' : host;
+      console.log(`Howling server listening on http://${host}:${boundPort}`);
+      console.log(`  Local:   http://${localHost}:${boundPort}`);
+      if (host === '0.0.0.0' || host === '::') {
+        const lanUrls = getLocalLanUrls(boundPort);
+        for (const lanUrl of lanUrls) {
+          console.log(`  Wi-Fi:   ${lanUrl}`);
+        }
       }
-    }
-  });
+      if (process.env.NODE_ENV === 'production') {
+        const indexHtmlPath = path.resolve(currentDirPath, '../client/dist/index.html');
+        if (!fs.existsSync(indexHtmlPath)) {
+          console.warn(
+            `  Warning: client build missing at ${indexHtmlPath}. Run "npm run build" first.`,
+          );
+        }
+      }
+    })
+    .catch((err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(
+          `Port ${port} is already in use. Stop the other process or run with PORT=${port + 1}.`,
+        );
+      } else {
+        console.error('Failed to start Howling server:', err);
+      }
+      process.exitCode = 1;
+    });
 }
