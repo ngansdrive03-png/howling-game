@@ -77,12 +77,12 @@ export function NightScreen({
   return (
     <div className="flex-1 flex flex-col w-full bg-[var(--color-background-primary)]">
       <NavBar variant="roomCode" roomCode={playerView.code} />
-      <PhasesBar activePhase="NIGHT" className="px-[25px]" />
+      <PhasesBar activePhase="NIGHT" className="px-[20px]" />
 
-      <main className="flex-1 px-[25px] pt-[20px] pb-[32px] flex flex-col items-center gap-[30px]">
+      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center gap-[18px]">
         {(isWaiting || isHidden || !isActive) && (
-          <div className="flex-1 w-full flex flex-col items-center justify-between gap-[30px] pt-[10px]">
-            <div className="w-full flex flex-col items-center gap-[30px]">
+          <div className="flex-1 w-full flex flex-col items-center justify-between gap-[18px] pt-[6px]">
+            <div className="w-full flex flex-col items-center gap-[18px]">
               <NightHeaderCard
                 variant={isHidden ? 'hidden' : 'wait'}
                 secondsRemaining={secondsRemaining}

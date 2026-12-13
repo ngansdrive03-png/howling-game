@@ -45,7 +45,7 @@ export function NavBar({
 
   return (
     <header
-      className={`h-[78px] w-full flex items-center justify-between px-[25px] bg-[var(--color-background-primary)] shrink-0 ${className}`}
+      className={`h-[60px] w-full flex items-center justify-between px-[20px] bg-[var(--color-background-primary)] shrink-0 ${className}`}
     >
       <div className="flex items-center gap-[9px] select-none" aria-label="Howling">
         <img

@@ -54,7 +54,7 @@ export interface LanguageProviderProps {
 }
 
 /** Provides active EN-AU / VI locale state persisted to localStorage. */
-export function LanguageProvider({ children, initialLocale = 'en' }: LanguageProviderProps) {
+export function LanguageProvider({ children, initialLocale = 'vi' }: LanguageProviderProps) {
   const [locale, setLocaleState] = useState<Locale>(() => readInitialLocale(initialLocale));
 
   useEffect(() => {

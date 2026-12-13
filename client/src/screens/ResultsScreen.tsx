@@ -248,7 +248,7 @@ export function ResultsScreen({
         }}
       />
 
-      <main className="flex-1 px-[25px] pt-[20px] pb-[32px] flex flex-col items-center gap-[30px]">
+      <main className="flex-1 px-[20px] pt-[12px] pb-[24px] flex flex-col items-center gap-[18px]">
         <p className="w-full text-center text-[14px] leading-[21px] font-medium uppercase text-[var(--color-contents-accent)]">
           {t('results.eyebrow', { round: roundLabel })}
         </p>

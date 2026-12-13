@@ -95,7 +95,7 @@ export function LobbyScreen({
   onClearError,
 }: LobbyScreenProps) {
   const { locale, t } = useLanguage();
-  const [copied, setCopied] = useState(false);
+  const [copiedTarget, setCopiedTarget] = useState<'code' | 'link' | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
@@ -146,16 +146,19 @@ export function LobbyScreen({
     }
   }, [isClosed]);
 
-  const handleShareInvite = async () => {
+  const handleCopy = async (target: 'code' | 'link') => {
     if (isClosed) return;
-    const inviteUrl = `${window.location.origin}/?room=${playerView.code}`;
-    await copyTextToClipboard(inviteUrl);
-    setCopied(true);
+    const text =
+      target === 'code'
+        ? playerView.code
+        : `${window.location.origin}/?room=${playerView.code}`;
+    await copyTextToClipboard(text);
+    setCopiedTarget(target);
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     copyTimerRef.current = window.setTimeout(() => {
-      setCopied(false);
+      setCopiedTarget(null);
       copyTimerRef.current = null;
     }, 2000);
   };
@@ -305,35 +308,57 @@ export function LobbyScreen({
         }}
       />
 
-      <main className="flex-1 px-[25px] pb-[32px] flex flex-col gap-[30px]">
+      <main className="flex-1 px-[20px] pb-[24px] flex flex-col gap-[18px]">
         {/* Header & Room Code Card */}
-        <section className="flex flex-col gap-[10px] w-full">
-          <h1 className="font-serif-display text-[34px] leading-[42.5px] font-medium text-[var(--color-contents-primary)]">
+        <section className="flex flex-col gap-[8px] w-full">
+          <h1 className="font-serif-display text-[28px] leading-[34px] font-medium text-[var(--color-contents-primary)]">
             {isClosed ? t('lobby.titleClosed') : t('lobby.title')}
           </h1>
 
-          <div className="w-full bg-[var(--color-surface-primary)] border border-[var(--color-border-primary)] rounded-[var(--radius-16)] px-[16px] py-[18px] flex flex-col gap-[6px]">
+          <div className="w-full bg-[var(--color-surface-primary)] border border-[var(--color-border-primary)] rounded-[var(--radius-16)] px-[14px] py-[12px] flex flex-col gap-[4px]">
             <p className="text-[10px] leading-[15px] font-semibold tracking-[0.04em] uppercase text-[var(--color-contents-secondary)]">
               {t('nav.privateRoom')}
             </p>
-            <div className="flex items-center justify-between gap-[12px] min-h-[38px]">
-              <span className="font-serif-display text-[38px] leading-[38px] font-medium tracking-[0.02em] text-[var(--color-contents-primary)] select-all tabular-nums">
-                {playerView.code}
-              </span>
-
+            <div className="flex items-center justify-between gap-[10px] min-h-[34px]">
               <button
                 type="button"
-                onClick={handleShareInvite}
+                onClick={() => handleCopy('code')}
                 disabled={isClosed}
-                aria-label={t('lobby.shareInvite')}
-                className={`touch-target h-[34px] min-w-[92px] px-[12px] py-[8px] rounded-[var(--radius-100)] inline-flex items-center justify-center gap-[4px] text-[12px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-all select-none ${
-                  isClosed
-                    ? 'bg-[var(--color-button-disable-bg)] border border-[var(--color-border-primary)] text-[var(--color-button-disable-label)] opacity-70 cursor-not-allowed'
-                    : 'bg-[var(--color-button-accent-bg)] text-[var(--color-button-accent-label)] cursor-pointer hover:brightness-110 active:scale-95'
-                }`}
+                title={t('lobby.copyCode')}
+                className="font-serif-display text-[32px] leading-[34px] font-medium tracking-[0.02em] text-[var(--color-contents-primary)] tabular-nums text-left cursor-pointer disabled:cursor-not-allowed hover:opacity-90 active:scale-[0.98] transition-all"
               >
-                {copied ? t('lobby.shareCopied') : t('lobby.shareInvite')}
+                {playerView.code}
               </button>
+
+              <div className="flex items-center gap-[6px] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleCopy('code')}
+                  disabled={isClosed}
+                  aria-label={t('lobby.copyCode')}
+                  className={`touch-target h-[34px] px-[10px] py-[6px] rounded-[var(--radius-100)] inline-flex items-center justify-center text-[12px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-all select-none ${
+                    isClosed
+                      ? 'bg-[var(--color-button-disable-bg)] border border-[var(--color-border-primary)] text-[var(--color-button-disable-label)] opacity-70 cursor-not-allowed'
+                      : 'bg-[var(--color-button-accent-bg)] text-[var(--color-button-accent-label)] cursor-pointer hover:brightness-110 active:scale-95'
+                  }`}
+                >
+                  {copiedTarget === 'code' ? t('lobby.shareCopied') : t('lobby.copyCode')}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopy('link')}
+                  disabled={isClosed}
+                  aria-label={t('lobby.copyLink')}
+                  className={`touch-target h-[34px] px-[10px] py-[6px] rounded-[var(--radius-100)] inline-flex items-center justify-center text-[12px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-all select-none border ${
+                    isClosed
+                      ? 'bg-[var(--color-button-disable-bg)] border-[var(--color-border-primary)] text-[var(--color-button-disable-label)] opacity-70 cursor-not-allowed'
+                      : 'bg-[var(--color-surface-primary)] border-[var(--color-border-primary)] text-[var(--color-contents-primary)] cursor-pointer hover:border-[var(--color-border-select)]/60 active:scale-95'
+                  }`}
+                >
+                  {copiedTarget === 'link' ? t('lobby.shareCopied') : t('lobby.copyLink')}
+                </button>
+              </div>
             </div>
           </div>
         </section>

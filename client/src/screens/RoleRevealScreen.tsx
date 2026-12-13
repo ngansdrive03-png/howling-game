@@ -58,11 +58,11 @@ export function RoleRevealScreen({ playerView, onMarkRevealReady }: RoleRevealSc
   return (
     <div className="flex-1 flex flex-col w-full bg-[var(--color-background-primary)]">
       <NavBar variant="roomCode" roomCode={playerView.code} />
-      <PhasesBar activePhase="REVEAL" className="px-[25px]" />
+      <PhasesBar activePhase="REVEAL" className="px-[20px]" />
 
-      <main className="flex-1 px-[25px] pt-[20px] pb-[28px] flex flex-col items-center gap-[26px]">
+      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center gap-[16px]">
         <div className="w-full flex flex-col items-center text-center">
-          <h1 className="w-full font-serif-display text-[34px] leading-[42.5px] font-medium text-[var(--color-contents-primary)]">
+          <h1 className="w-full font-serif-display text-[28px] leading-[34px] font-medium text-[var(--color-contents-primary)]">
             {isHidden ? t('reveal.hidden.title') : t('reveal.title')}
           </h1>
           <p className="w-full text-[12px] leading-[18px] font-normal text-[var(--color-contents-secondary)]">
@@ -78,7 +78,7 @@ export function RoleRevealScreen({ playerView, onMarkRevealReady }: RoleRevealSc
 
         {!isHidden && (
           <div className="w-full flex flex-col items-center text-center gap-[5px]">
-            <h2 className="w-full font-serif-display text-[28px] leading-[35px] font-medium text-[var(--color-contents-primary)]">
+            <h2 className="w-full font-serif-display text-[24px] leading-[30px] font-medium text-[var(--color-contents-primary)]">
               {getRoleTagline(locale, reveal.myRole)}
             </h2>
             <p className="w-full text-[12px] leading-[18px] font-normal text-[var(--color-contents-secondary)]">

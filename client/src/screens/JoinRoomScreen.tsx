@@ -21,7 +21,9 @@ export interface JoinRoomScreenProps {
 }
 
 export function normalizeRoomCode(raw: string): string {
-  return raw
+  const urlMatch = raw.match(/(?:^|[?&])room=([A-Za-z0-9]+)/i);
+  const source = urlMatch ? urlMatch[1] : raw;
+  return source
     .trim()
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -134,9 +136,9 @@ export function JoinRoomScreen({
         }}
       />
 
-      <main className="flex-1 px-[25px] pt-[30px] pb-[32px]">
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[30px] w-full">
-          <div className="flex flex-col gap-[20px] w-full">
+      <main className="flex-1 px-[20px] pt-[18px] pb-[24px]">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[20px] w-full">
+          <div className="flex flex-col gap-[14px] w-full">
             <Input
               label={t('join.codeLabel')}
               placeholder={t('join.codePlaceholder')}
@@ -144,7 +146,6 @@ export function JoinRoomScreen({
               errorText={codeError}
               value={roomCode}
               onChange={(event) => handleRoomCodeChange(event.target.value)}
-              maxLength={4}
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}

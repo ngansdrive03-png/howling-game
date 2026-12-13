@@ -59,6 +59,8 @@ export const en = {
   'lobby.title': 'Gather your village',
   'lobby.titleClosed': 'Room closed',
   'lobby.shareInvite': 'Share invite',
+  'lobby.copyCode': 'Copy code',
+  'lobby.copyLink': 'Copy link',
   'lobby.shareCopied': 'Copied ✓',
   'lobby.playersHeader': 'Players',
   'lobby.playersCount': '{count} / {max} joined',

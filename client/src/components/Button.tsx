@@ -55,7 +55,7 @@ export function Button({
     shape === 'circle'
       ? 'touch-target w-[38px] h-[38px] p-[10px] rounded-[var(--radius-24)] shrink-0'
       : `${fullWidth ? 'w-full' : ''} ${
-          size === 'sm' ? 'min-h-[38px] px-[12px] py-[8px]' : 'min-h-[52px] px-[16px] py-[14px]'
+          size === 'sm' ? 'min-h-[38px] px-[12px] py-[8px]' : 'min-h-[46px] px-[16px] py-[11px]'
         } rounded-[var(--radius-12)] gap-[6px]`;
 
   const buttonElement = (
@@ -75,7 +75,7 @@ export function Button({
   }
 
   return (
-    <div className={`flex flex-col items-center gap-[10px] ${fullWidth ? 'w-full' : ''} ${wrapperClassName}`}>
+    <div className={`flex flex-col items-center gap-[6px] ${fullWidth ? 'w-full' : ''} ${wrapperClassName}`}>
       {buttonElement}
       <p
         role={hintVariant === 'error' ? 'alert' : undefined}

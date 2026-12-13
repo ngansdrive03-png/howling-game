@@ -78,11 +78,11 @@ export function VotingScreen({ playerView, onSubmitVote }: VotingScreenProps) {
   return (
     <div className="flex-1 flex flex-col w-full bg-[var(--color-background-primary)]">
       <NavBar variant="roomCode" roomCode={playerView.code} />
-      <PhasesBar activePhase="VOTE" className="px-[25px]" />
+      <PhasesBar activePhase="VOTE" className="px-[20px]" />
 
-      <main className="flex-1 px-[25px] pt-[34px] pb-[32px] flex flex-col gap-[30px]">
+      <main className="flex-1 px-[20px] pt-[14px] pb-[20px] flex flex-col gap-[18px]">
         <div className="w-full flex flex-col gap-[4px]">
-          <h1 className="w-full font-serif-display text-[34px] leading-[42.5px] font-medium text-[var(--color-contents-primary)]">
+          <h1 className="w-full font-serif-display text-[28px] leading-[34px] font-medium text-[var(--color-contents-primary)]">
             {hasVoted ? t('vote.ctaWait') : t('vote.title')}
           </h1>
           <p className="w-full text-[16px] leading-[24px] font-normal text-[var(--color-contents-secondary)]">

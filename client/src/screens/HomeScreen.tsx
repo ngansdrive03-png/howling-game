@@ -33,24 +33,24 @@ export function HomeScreen({
           aria-hidden="true"
           width={390}
           height={292}
-          className="w-full h-auto block select-none"
+          className="w-full max-h-[210px] object-cover h-auto block select-none"
         />
       </div>
 
-      <main className="flex-1 px-[25px] pt-[13px] pb-[28px] flex flex-col items-center justify-between gap-[28px]">
-        <div className="w-full flex flex-col items-center text-center gap-[14px]">
+      <main className="flex-1 px-[20px] pt-[10px] pb-[20px] flex flex-col items-center justify-between gap-[18px]">
+        <div className="w-full flex flex-col items-center text-center gap-[8px]">
           <p className="w-full text-[11px] leading-[16.5px] font-semibold tracking-[0.04em] uppercase text-[var(--color-contents-accent)]">
             {t('home.eyebrow')}
           </p>
-          <h1 className="w-full font-serif-display text-[38px] leading-[40px] font-normal text-[var(--color-contents-primary)]">
+          <h1 className="w-full font-serif-display text-[32px] leading-[36px] font-normal text-[var(--color-contents-primary)]">
             {t('home.headline')}
           </h1>
-          <p className="w-full text-[16px] leading-[24px] font-normal text-[var(--color-contents-secondary)]">
+          <p className="w-full text-[15px] leading-[22px] font-normal text-[var(--color-contents-secondary)]">
             {t('home.subtitle')}
           </p>
         </div>
 
-        <div className="w-full flex flex-col items-center gap-[28px]">
+        <div className="w-full flex flex-col items-center gap-[16px]">
           {notice && (
             <div
               role="status"

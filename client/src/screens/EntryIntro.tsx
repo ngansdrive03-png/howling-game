@@ -24,12 +24,12 @@ export function EntryIntro({ title, subtitle, onBack }: EntryIntroProps) {
         backLabel={locale === 'vi' ? 'Quay lại' : 'Back'}
       />
 
-      <div className="px-[25px] flex flex-col items-start gap-[22px] w-full">
-        <div className="flex flex-col items-start gap-[12px] w-full">
-          <h1 className="font-serif-display text-[34px] leading-[42.5px] font-medium text-[var(--color-contents-primary)] w-full">
+      <div className="px-[20px] flex flex-col items-start gap-[14px] w-full">
+        <div className="flex flex-col items-start gap-[6px] w-full">
+          <h1 className="font-serif-display text-[28px] leading-[34px] font-medium text-[var(--color-contents-primary)] w-full">
             {title}
           </h1>
-          <p className="text-[16px] leading-[24px] font-normal text-[var(--color-contents-secondary)] w-full">
+          <p className="text-[15px] leading-[22px] font-normal text-[var(--color-contents-secondary)] w-full">
             {subtitle}
           </p>
         </div>

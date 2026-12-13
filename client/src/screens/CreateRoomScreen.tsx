@@ -85,9 +85,9 @@ export function CreateRoomScreen({
         }}
       />
 
-      <main className="flex-1 px-[25px] pt-[30px] pb-[32px]">
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[30px] w-full">
-          <div className="flex flex-col gap-[20px] w-full">
+      <main className="flex-1 px-[20px] pt-[18px] pb-[24px]">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[20px] w-full">
+          <div className="flex flex-col gap-[14px] w-full">
             <Input
               label={t('join.nicknameLabel')}
               placeholder={t('create.nicknamePlaceholder')}

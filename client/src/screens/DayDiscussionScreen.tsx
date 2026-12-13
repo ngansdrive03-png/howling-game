@@ -61,7 +61,7 @@ export function DayDiscussionScreen({
   return (
     <div className="flex-1 flex flex-col w-full bg-[var(--color-background-primary)]">
       <NavBar variant="roomCode" roomCode={playerView.code} />
-      <PhasesBar activePhase="DISCUSS" className="px-[25px]" />
+      <PhasesBar activePhase="DISCUSS" className="px-[20px]" />
 
       <div className="w-full bg-[var(--color-background-primary)] overflow-hidden shrink-0 mt-[20px]">
         <img
@@ -74,8 +74,8 @@ export function DayDiscussionScreen({
         />
       </div>
 
-      <main className="flex-1 px-[25px] pt-[20px] pb-[32px] flex flex-col items-center justify-between gap-[30px]">
-        <div className="w-full flex flex-col items-center gap-[30px]">
+      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center justify-between gap-[18px]">
+        <div className="w-full flex flex-col items-center gap-[18px]">
           <div className="w-full flex flex-col items-center text-center gap-[4px]">
             <h1 className="w-full font-serif-display text-[34px] leading-[42.5px] font-medium text-[var(--color-contents-primary)]">
               {t('day.title')}
