@@ -58,8 +58,11 @@ export function JoinRoomScreen({
   const nicknameError = isNicknameError(activeError)
     ? formatEntryErrorMessage(activeError, t)
     : undefined;
-  const hasFieldError = Boolean(codeError || nicknameError);
-  const isActionDisabled = submitting || hasFieldError;
+  const hasBlockingFieldError =
+    Boolean(codeError || nicknameError) &&
+    activeError !== 'room_full' &&
+    activeError !== 'game_started';
+  const isActionDisabled = submitting || hasBlockingFieldError;
 
   const clearCodeLevelError = () => {
     if (isCodeError(localError)) {

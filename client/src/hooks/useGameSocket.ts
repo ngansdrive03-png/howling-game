@@ -150,8 +150,23 @@ export function useGameSocket(): UseGameSocketReturn {
     });
     socketRef.current = socket;
 
+    let reconnectTimer: number | null = null;
+    let cancelPendingReconnect: (() => void) | null = null;
+
+    const clearPendingReconnect = () => {
+      if (reconnectTimer !== null) {
+        window.clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      if (cancelPendingReconnect) {
+        cancelPendingReconnect();
+        cancelPendingReconnect = null;
+      }
+    };
+
     const handleConnect = () => {
       setConnected(true);
+      clearPendingReconnect();
       const saved = sessionRef.current ?? readSavedSession();
       if (!saved) {
         setReconnecting(false);
@@ -160,10 +175,32 @@ export function useGameSocket(): UseGameSocketReturn {
 
       sessionRef.current = saved;
       setReconnecting(true);
+      let settled = false;
+      cancelPendingReconnect = () => {
+        settled = true;
+      };
+      reconnectTimer = window.setTimeout(() => {
+        reconnectTimer = null;
+        if (!settled) {
+          settled = true;
+          cancelPendingReconnect = null;
+          setReconnecting(false);
+        }
+      }, ACK_TIMEOUT_MS);
+
       socket.emit(
         'room:reconnect',
         { code: saved.roomCode, sessionToken: saved.sessionToken },
         (res) => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          if (reconnectTimer !== null) {
+            window.clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+          }
+          cancelPendingReconnect = null;
           setReconnecting(false);
           if (!res.ok) {
             if (
@@ -183,10 +220,13 @@ export function useGameSocket(): UseGameSocketReturn {
     };
 
     const handleDisconnect = () => {
+      clearPendingReconnect();
       setConnected(false);
+      setReconnecting(false);
     };
 
     const handleConnectError = () => {
+      clearPendingReconnect();
       setConnected(false);
       setReconnecting(false);
     };
@@ -224,6 +264,7 @@ export function useGameSocket(): UseGameSocketReturn {
     socket.on('room:closed', handleRoomClosed);
 
     return () => {
+      clearPendingReconnect();
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('connect_error', handleConnectError);

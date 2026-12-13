@@ -43,7 +43,7 @@ export function PlayerSelectGrid({
   const resolvedTag = selectedTag ?? t('night.cards.selected');
 
   let resolvedStatus = statusText;
-  if (!resolvedStatus) {
+  if (resolvedStatus === undefined) {
     if (selectedIds.length === 1) {
       resolvedStatus = t('night.cards.selected1');
     } else if (selectedIds.length >= 2) {
