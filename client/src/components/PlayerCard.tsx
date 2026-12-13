@@ -29,10 +29,14 @@ export function PlayerCard({
   const { t } = useLanguage();
 
   const isHostClosed = player.isHost && hostLeft;
-  const isLeft = isHostClosed || !player.connected;
-  const isReady = !isLeft && (player.isHost || player.ready);
+  const isDisconnectedGuest = !player.isHost && !player.connected;
+  const isReady = !isHostClosed && (player.isHost || (player.connected && player.ready));
 
-  const tone: PlayerCardStatusTone = isLeft ? 'left' : isReady ? 'ready' : 'not_ready';
+  const tone: PlayerCardStatusTone = isHostClosed
+    ? 'left'
+    : isReady
+      ? 'ready'
+      : 'not_ready';
 
   let subtitle = statusText;
   if (!subtitle) {
@@ -42,9 +46,9 @@ export function PlayerCard({
       subtitle = t('lobby.status.hostYou');
     } else if (player.isHost) {
       subtitle = t('lobby.status.host');
-    } else if (player.ready && isMe) {
+    } else if (isReady && isMe) {
       subtitle = t('lobby.status.readyYou');
-    } else if (player.ready) {
+    } else if (isReady) {
       subtitle = t('lobby.status.ready');
     } else if (isMe) {
       subtitle = `${t('lobby.status.notReady')} · ${t('lobby.status.you')}`;
@@ -70,7 +74,9 @@ export function PlayerCard({
         aria-hidden="true"
         width={48}
         height={48}
-        className={`w-[46px] h-[46px] rounded-full shrink-0 ${isLeft ? 'opacity-60' : ''}`}
+        className={`w-[46px] h-[46px] rounded-full shrink-0 ${
+          isHostClosed || isDisconnectedGuest ? 'opacity-60' : ''
+        }`}
       />
 
       <div className="flex-1 min-w-0 flex flex-col justify-center">

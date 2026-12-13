@@ -53,7 +53,7 @@ export function NightHeaderCard(props: NightHeaderCardProps) {
           <span className="font-sc-display text-[34px] leading-[42.5px] font-normal text-[var(--primitive-ink)]">
             HOWLING
           </span>
-          <span className="font-serif-display text-[12px] leading-[18px] font-normal text-[#746181] text-center">
+          <span className="font-serif-display text-[12px] leading-[18px] font-normal text-[var(--color-role-inner)] text-center">
             by XG
           </span>
         </div>

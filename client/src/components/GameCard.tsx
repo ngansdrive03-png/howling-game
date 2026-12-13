@@ -126,7 +126,7 @@ export function GameCard({
               HOWLING
             </span>
             {resolvedShowCredit && (
-              <span className="font-serif-display text-[12px] leading-[18px] font-normal text-[#746181] text-center">
+              <span className="font-serif-display text-[12px] leading-[18px] font-normal text-[var(--color-role-inner)] text-center">
                 by XG
               </span>
             )}
@@ -180,7 +180,7 @@ export function GameCard({
           HOWLING
         </span>
         {resolvedShowCredit && (
-          <span className="font-serif-display text-[11px] leading-[14px] font-normal text-[#746181] text-center">
+          <span className="font-serif-display text-[11px] leading-[14px] font-normal text-[var(--color-role-inner)] text-center">
             by XG
           </span>
         )}
@@ -206,7 +206,15 @@ export function GameCard({
   );
 
   if (!caption) {
-    return <div className={`inline-flex flex-col items-center ${className}`}>{cardBody}</div>;
+    return (
+      <div
+        className={`inline-flex flex-col items-center ${
+          size === 'compact' ? 'w-full max-w-[106px]' : 'w-full'
+        } ${className}`}
+      >
+        {cardBody}
+      </div>
+    );
   }
 
   return (

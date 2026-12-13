@@ -65,17 +65,20 @@ export function NavBar({
         <div
           role="group"
           aria-label="Language"
-          className="flex items-center justify-end gap-[6px]"
+          className="flex items-center justify-end gap-[8px]"
         >
           {(['en', 'vi'] as const).map((code) => {
             const isActive = activeLocale === code;
+            const hitAreaEdgeClass =
+              code === 'en' ? 'after:right-[-3px]' : 'after:left-[-3px]';
+
             return (
               <button
                 key={code}
                 type="button"
                 onClick={() => handleSelectLocale(code)}
                 aria-pressed={isActive}
-                className={`touch-target min-w-[27px] h-[25px] px-[6px] py-[2px] rounded-[4px] text-[14px] leading-[21px] font-normal text-center cursor-pointer transition-colors ${
+                className={`relative min-w-[27px] h-[25px] px-[6px] py-[2px] rounded-[4px] text-[14px] leading-[21px] font-normal text-center cursor-pointer transition-colors after:content-[''] after:absolute after:top-1/2 after:-translate-y-1/2 after:w-[44px] after:h-[44px] ${hitAreaEdgeClass} ${
                   isActive
                     ? 'bg-[var(--color-button-accent-bg)] text-[var(--color-button-accent-label)]'
                     : 'bg-transparent text-[var(--color-contents-secondary)] hover:text-[var(--color-contents-primary)]'
