@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { createServer, type Server as HttpServer } from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -202,11 +203,42 @@ function isExecutedDirectly(): boolean {
   }
 }
 
+export function getLocalLanUrls(port: number): string[] {
+  try {
+    const interfaces = os.networkInterfaces();
+    const urls: string[] = [];
+    for (const entries of Object.values(interfaces)) {
+      if (!entries) continue;
+      for (const entry of entries) {
+        if (entry.family === 'IPv4' && !entry.internal) {
+          urls.push(`http://${entry.address}:${port}`);
+        }
+      }
+    }
+    return urls;
+  } catch {
+    return [];
+  }
+}
+
 if (isExecutedDirectly()) {
   const port = Number(process.env.PORT) || 3001;
   const host = process.env.HOST || '0.0.0.0';
   const server = createGameServer();
   server.listen(port, host).then((boundPort) => {
     console.log(`Howling server listening on http://${host}:${boundPort}`);
+    console.log(`  Local:   http://localhost:${boundPort}`);
+    const lanUrls = getLocalLanUrls(boundPort);
+    for (const lanUrl of lanUrls) {
+      console.log(`  Wi-Fi:   ${lanUrl}`);
+    }
+    if (process.env.NODE_ENV === 'production') {
+      const indexHtmlPath = path.resolve(currentDirPath, '../client/dist/index.html');
+      if (!fs.existsSync(indexHtmlPath)) {
+        console.warn(
+          `  Warning: client build missing at ${indexHtmlPath}. Run "npm run build" first.`,
+        );
+      }
+    }
   });
 }
