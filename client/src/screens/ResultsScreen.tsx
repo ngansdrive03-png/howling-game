@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ROLE_ASSETS } from '@/assets';
 import { Button } from '@/components/Button';
 import { ConfirmModal } from '@/components/ConfirmModal';
@@ -31,6 +31,20 @@ function formatNameList(names: string[], locale: Locale): string {
     return `${names[0]} ${conjunction} ${names[1]}`;
   }
   return `${names.slice(0, -1).join(', ')} ${conjunction} ${names[names.length - 1]}`;
+}
+
+function renderHighlightedNames(text: string): ReactNode {
+  const parts = text.split(/(\u0001[^\u0002]+\u0002)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('\u0001') && part.endsWith('\u0002')) {
+      return (
+        <span key={index} className="text-[var(--color-contents-select)]">
+          {part.slice(1, -1)}
+        </span>
+      );
+    }
+    return part;
+  });
 }
 
 function getWinningTeamIconRole(team: TeamId): RoleId {
@@ -90,6 +104,7 @@ export function ResultsScreen({
   }
 
   const nameOf = (id: string): string => playerMap.get(id)?.nickname ?? id;
+  const markName = (id: string): string => `\u0001${nameOf(id)}\u0002`;
   const roundLabel = String(Math.max(1, playerView.roundNumber)).padStart(2, '0');
   const myWon = Boolean(results.playerOutcomes[playerView.myPlayerId]);
 
@@ -109,8 +124,8 @@ export function ResultsScreen({
       case 'hunter_chain': {
         if (results.hunterKill) {
           return t('results.summary.hunter', {
-            hunter: nameOf(results.hunterKill.hunterId),
-            target: nameOf(results.hunterKill.targetId),
+            hunter: markName(results.hunterKill.hunterId),
+            target: markName(results.hunterKill.targetId),
             targetRole: getRoleName(locale, results.hunterKill.targetRole),
           });
         }
@@ -122,14 +137,14 @@ export function ResultsScreen({
           results.eliminatedIds[0];
         if (tannerId) {
           return t('results.summary.tanner', {
-            name: nameOf(tannerId),
+            name: markName(tannerId),
             votes: formatVotes(locale, results.voteCounts[tannerId] ?? 0),
           });
         }
         break;
       }
       case 'tied_elimination': {
-        const names = formatNameList(results.eliminatedIds.map(nameOf), locale);
+        const names = formatNameList(results.eliminatedIds.map(markName), locale);
         const firstId = results.eliminatedIds[0];
         const votes = formatVotes(locale, firstId ? results.voteCounts[firstId] ?? 0 : 0);
         return results.winningTeam === 'village'
@@ -139,21 +154,21 @@ export function ResultsScreen({
       case 'minion_no_werewolf_win': {
         const targetId = results.eliminatedIds[0];
         return t('results.summary.minionNoWerewolf', {
-          name: targetId ? nameOf(targetId) : '',
+          name: targetId ? markName(targetId) : '',
           votes: formatVotes(locale, targetId ? results.voteCounts[targetId] ?? 0 : 0),
         });
       }
       case 'werewolf_eliminated': {
         const targetId = results.eliminatedIds[0];
         return t('results.summary.village', {
-          name: targetId ? nameOf(targetId) : '',
+          name: targetId ? markName(targetId) : '',
           votes: formatVotes(locale, targetId ? results.voteCounts[targetId] ?? 0 : 0),
         });
       }
       case 'villager_eliminated': {
         const targetId = results.eliminatedIds[0];
         return t('results.summary.werewolf', {
-          name: targetId ? nameOf(targetId) : '',
+          name: targetId ? markName(targetId) : '',
           votes: formatVotes(locale, targetId ? results.voteCounts[targetId] ?? 0 : 0),
         });
       }
@@ -162,7 +177,7 @@ export function ResultsScreen({
     const fallbackId = results.eliminatedIds[0];
     return fallbackId
       ? t('results.summary.village', {
-          name: nameOf(fallbackId),
+          name: markName(fallbackId),
           votes: formatVotes(locale, results.voteCounts[fallbackId] ?? 0),
         })
       : t('results.summary.noElimVillage');
@@ -172,25 +187,25 @@ export function ResultsScreen({
     switch (event.kind) {
       case 'doppelganger_copy':
         return t('results.recap.doppelgangerCopy', {
-          actor: nameOf(event.actorId),
-          target: nameOf(event.targetId),
+          actor: markName(event.actorId),
+          target: markName(event.targetId),
           role: getRoleName(locale, event.copiedRole),
         });
       case 'werewolf_peek':
         return t('results.recap.werewolfPeek', {
-          actor: nameOf(event.actorId),
+          actor: markName(event.actorId),
           num: event.centreIndex + 1,
           role: getRoleName(locale, event.seenRole),
         });
       case 'seer_player':
         return t('results.recap.seerPlayer', {
-          actor: nameOf(event.actorId),
-          target: nameOf(event.targetId),
+          actor: markName(event.actorId),
+          target: markName(event.targetId),
           role: getRoleName(locale, event.seenRole),
         });
       case 'seer_centre':
         return t('results.recap.seerCentre', {
-          actor: nameOf(event.actorId),
+          actor: markName(event.actorId),
           num1: event.centreIndices[0] + 1,
           role1: getRoleName(locale, event.seenRoles[0]),
           num2: event.centreIndices[1] + 1,
@@ -198,8 +213,8 @@ export function ResultsScreen({
         });
       case 'robber_swap':
         return t('results.recap.robberSwap', {
-          actor: nameOf(event.actorId),
-          target: nameOf(event.targetId),
+          actor: markName(event.actorId),
+          target: markName(event.targetId),
           actorFrom: getRoleName(locale, event.actorFromRole),
           actorTo: getRoleName(locale, event.actorToRole),
           targetFrom: getRoleName(locale, event.targetFromRole),
@@ -207,9 +222,9 @@ export function ResultsScreen({
         });
       case 'troublemaker_swap':
         return t('results.recap.troublemakerSwap', {
-          actor: nameOf(event.actorId),
-          targetA: nameOf(event.targetAId),
-          targetB: nameOf(event.targetBId),
+          actor: markName(event.actorId),
+          targetA: markName(event.targetAId),
+          targetB: markName(event.targetBId),
           targetAFrom: getRoleName(locale, event.targetAFromRole),
           targetATo: getRoleName(locale, event.targetAToRole),
           targetBFrom: getRoleName(locale, event.targetBFromRole),
@@ -217,7 +232,7 @@ export function ResultsScreen({
         });
       case 'drunk_swap':
         return t('results.recap.drunkSwap', {
-          actor: nameOf(event.actorId),
+          actor: markName(event.actorId),
           num: event.centreIndex + 1,
           actorFrom: getRoleName(locale, event.actorFromRole),
           actorTo: getRoleName(locale, event.actorToRole),
@@ -276,7 +291,7 @@ export function ResultsScreen({
           </div>
 
           <p className="w-full text-[16px] leading-[24px] font-normal text-[var(--color-contents-secondary)]">
-            {buildSummaryText()}
+            {renderHighlightedNames(buildSummaryText())}
           </p>
         </section>
 
@@ -328,11 +343,11 @@ export function ResultsScreen({
                 const lines = formatOvernightEvent(event).split('\n');
                 return (
                   <div key={`${event.kind}-${event.actorId}-${index}`} className="flex flex-col">
-                    <p>{lines[0]}</p>
+                    <p>{renderHighlightedNames(lines[0])}</p>
                     {lines.length > 1 && (
                       <ul className="list-disc pl-[21px] m-0">
                         {lines.slice(1).map((detail, detailIdx) => (
-                          <li key={detailIdx}>{detail}</li>
+                          <li key={detailIdx}>{renderHighlightedNames(detail)}</li>
                         ))}
                       </ul>
                     )}

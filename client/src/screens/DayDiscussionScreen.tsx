@@ -87,14 +87,14 @@ export function DayDiscussionScreen({
 
           <section
             aria-label={t('day.timerLabel')}
-            className="w-full bg-[var(--color-input-bg)] border border-[var(--color-border-primary)] rounded-[var(--radius-16)] pt-[15px] pb-[20px] px-[16px] flex flex-col items-center justify-center gap-[15px] text-center"
+            className="w-full bg-[var(--color-input-bg)] border border-[var(--color-border-primary)] rounded-[var(--radius-16)] py-[18px] px-[16px] flex flex-col items-center justify-center gap-[12px] text-center"
           >
             <p className="w-full text-[14px] leading-[21px] font-medium uppercase text-[var(--color-contents-accent)]">
               {t('day.timerLabel')}
             </p>
             <p
               aria-live="off"
-              className="w-full font-sc-display text-[60px] leading-[54px] font-normal tabular-nums text-[var(--color-contents-primary)]"
+              className="w-full font-sc-display text-[60px] leading-[1] font-normal tabular-nums text-[var(--color-contents-primary)]"
             >
               {formattedTime}
             </p>

@@ -95,14 +95,13 @@ export function LobbyScreen({
   onClearError,
 }: LobbyScreenProps) {
   const { locale, t } = useLanguage();
-  const [copiedTarget, setCopiedTarget] = useState<'code' | 'link' | null>(null);
+  const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const [isEditingRoles, setIsEditingRoles] = useState(false);
   const [showExtraRoles, setShowExtraRoles] = useState(false);
   const [draftCounts, setDraftCounts] = useState<RoleCounts>(createEmptyCounts);
-  const [pinnedEditRoles, setPinnedEditRoles] = useState<RoleId[]>([]);
   const [savingRoles, setSavingRoles] = useState(false);
   const [startingGame, setStartingGame] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -146,19 +145,16 @@ export function LobbyScreen({
     }
   }, [isClosed]);
 
-  const handleCopy = async (target: 'code' | 'link') => {
+  const handleCopyCode = async () => {
     if (isClosed) return;
-    const text =
-      target === 'code'
-        ? playerView.code
-        : `${window.location.origin}/?room=${playerView.code}`;
-    await copyTextToClipboard(text);
-    setCopiedTarget(target);
+    const inviteUrl = `${window.location.origin}/?room=${playerView.code}`;
+    await copyTextToClipboard(inviteUrl);
+    setCopied(true);
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     copyTimerRef.current = window.setTimeout(() => {
-      setCopiedTarget(null);
+      setCopied(false);
       copyTimerRef.current = null;
     }, 2000);
   };
@@ -167,7 +163,6 @@ export function LobbyScreen({
     if (!playerView.isHost || isClosed || playerCount < MIN_PLAYERS) return;
     const counts = countDeckRoles(playerView.selectedDeck);
     setDraftCounts(counts);
-    setPinnedEditRoles(ROLE_IDS.filter((roleId) => counts[roleId] > 0));
     setShowExtraRoles(false);
     setActionError(null);
     onClearError?.();
@@ -193,7 +188,6 @@ export function LobbyScreen({
 
   const handleAddExtraRole = (roleId: RoleId) => {
     setActionError(null);
-    setPinnedEditRoles((prev) => (prev.includes(roleId) ? prev : [...prev, roleId]));
     setDraftCounts((prev) => ({
       ...prev,
       [roleId]: Math.min(ROLE_META[roleId].maxCount, Math.max(1, prev[roleId] ?? 0)),
@@ -249,7 +243,8 @@ export function LobbyScreen({
   const me = playerView.players.find((p) => p.id === playerView.myPlayerId);
   const amReady = Boolean(me?.ready);
   const unreadyGuests = playerView.players.filter((p) => !p.isHost && !p.ready).length;
-  const extraRoles = ROLE_IDS.filter((roleId) => !pinnedEditRoles.includes(roleId));
+  const activeEditRoles = ROLE_IDS.filter((roleId) => (draftCounts[roleId] ?? 0) > 0);
+  const extraRoles = ROLE_IDS.filter((roleId) => (draftCounts[roleId] ?? 0) === 0);
 
   const closedPlayerCount = playerView.players.filter((p) => !(isClosed && p.isHost)).length;
   const effectiveDeckPlayers = Math.max(MIN_PLAYERS, playerCount);
@@ -322,43 +317,27 @@ export function LobbyScreen({
             <div className="flex items-center justify-between gap-[10px] min-h-[34px]">
               <button
                 type="button"
-                onClick={() => handleCopy('code')}
+                onClick={handleCopyCode}
                 disabled={isClosed}
-                title={t('lobby.copyCode')}
-                className="font-serif-display text-[32px] leading-[34px] font-medium tracking-[0.02em] text-[var(--color-contents-primary)] tabular-nums text-left cursor-pointer disabled:cursor-not-allowed hover:opacity-90 active:scale-[0.98] transition-all"
+                aria-label={t('lobby.copyCode')}
+                className="touch-target font-serif-display text-[32px] leading-[34px] font-medium tracking-[0.02em] text-[var(--color-contents-primary)] tabular-nums text-left cursor-pointer disabled:cursor-not-allowed hover:opacity-90 active:scale-[0.98] transition-all"
               >
                 {playerView.code}
               </button>
 
-              <div className="flex items-center gap-[6px] shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleCopy('code')}
-                  disabled={isClosed}
-                  aria-label={t('lobby.copyCode')}
-                  className={`touch-target h-[34px] px-[10px] py-[6px] rounded-[var(--radius-100)] inline-flex items-center justify-center text-[12px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-all select-none ${
-                    isClosed
-                      ? 'bg-[var(--color-button-disable-bg)] border border-[var(--color-border-primary)] text-[var(--color-button-disable-label)] opacity-70 cursor-not-allowed'
-                      : 'bg-[var(--color-button-accent-bg)] text-[var(--color-button-accent-label)] cursor-pointer hover:brightness-110 active:scale-95'
-                  }`}
-                >
-                  {copiedTarget === 'code' ? t('lobby.shareCopied') : t('lobby.copyCode')}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopy('link')}
-                  disabled={isClosed}
-                  aria-label={t('lobby.copyLink')}
-                  className={`touch-target h-[34px] px-[10px] py-[6px] rounded-[var(--radius-100)] inline-flex items-center justify-center text-[12px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-all select-none border ${
-                    isClosed
-                      ? 'bg-[var(--color-button-disable-bg)] border-[var(--color-border-primary)] text-[var(--color-button-disable-label)] opacity-70 cursor-not-allowed'
-                      : 'bg-[var(--color-surface-primary)] border-[var(--color-border-primary)] text-[var(--color-contents-primary)] cursor-pointer hover:border-[var(--color-border-select)]/60 active:scale-95'
-                  }`}
-                >
-                  {copiedTarget === 'link' ? t('lobby.shareCopied') : t('lobby.copyLink')}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                disabled={isClosed}
+                aria-label={t('lobby.copyCode')}
+                className={`touch-target h-[34px] min-w-[92px] px-[12px] py-[6px] rounded-[var(--radius-100)] inline-flex items-center justify-center text-[12px] leading-[18px] font-medium whitespace-nowrap shrink-0 transition-all select-none ${
+                  isClosed
+                    ? 'bg-[var(--color-button-disable-bg)] border border-[var(--color-border-primary)] text-[var(--color-button-disable-label)] opacity-70 cursor-not-allowed'
+                    : 'bg-[var(--color-button-accent-bg)] text-[var(--color-button-accent-label)] cursor-pointer hover:brightness-110 active:scale-95'
+                }`}
+              >
+                {copied ? t('lobby.shareCopied') : t('lobby.copyCode')}
+              </button>
             </div>
           </div>
         </section>
@@ -414,7 +393,7 @@ export function LobbyScreen({
                 </div>
 
                 <div className="grid grid-cols-3 gap-[10px] w-full">
-                  {pinnedEditRoles.map((roleId) => {
+                  {activeEditRoles.map((roleId) => {
                     const count = draftCounts[roleId] ?? 0;
                     return (
                       <div key={roleId} className="flex flex-col gap-[6px] min-w-0">

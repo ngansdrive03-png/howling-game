@@ -39,7 +39,7 @@ export function NightHeaderCard(props: NightHeaderCardProps) {
     return (
       <section
         aria-live="polite"
-        className={`w-full bg-[var(--color-background-primary)] border border-[var(--color-border-primary)] rounded-[20px] min-h-[300px] py-[28px] px-[18px] flex flex-col items-center justify-center gap-[30px] ${className}`}
+        className={`w-full max-w-[330px] h-[330px] mx-auto bg-[var(--color-background-primary)] border border-[var(--color-border-primary)] rounded-[20px] py-[20px] px-[18px] flex flex-col items-center justify-center gap-[20px] ${className}`}
       >
         <div className="flex flex-col items-center justify-center gap-[4px]">
           <img
