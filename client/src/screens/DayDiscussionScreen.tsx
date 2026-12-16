@@ -94,7 +94,7 @@ export function DayDiscussionScreen({
             </p>
             <p
               aria-live="off"
-              className="w-full font-sc-display text-[60px] leading-[1] font-normal tabular-nums text-[var(--color-contents-primary)]"
+              className="w-full font-sc-display text-[60px] leading-[1] pb-[6px] font-normal tabular-nums text-[var(--color-contents-primary)]"
             >
               {formattedTime}
             </p>

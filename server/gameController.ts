@@ -22,7 +22,7 @@ import type {
 } from '../shared/types';
 import { RoomManager } from './roomManager';
 
-export const DEFAULT_STEP_DURATION_MS = 10_000;
+export const DEFAULT_STEP_DURATION_MS = 15_000;
 export const DEFAULT_DISCUSSION_DURATION_MS = 300_000;
 
 export interface TransportSink {

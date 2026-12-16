@@ -57,7 +57,7 @@ function NightRevealHeader({ left, right, rightHighlight = true }: NightRevealHe
       </span>
       {right && (
         <span
-          className={`text-[14px] leading-[21px] font-medium text-right shrink-0 tabular-nums ${
+          className={`text-[12px] leading-[18px] font-medium text-right shrink-0 tabular-nums ${
             rightHighlight
               ? 'text-[var(--color-contents-select)]'
               : 'text-[var(--color-contents-secondary)]'

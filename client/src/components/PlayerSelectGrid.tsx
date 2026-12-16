@@ -61,7 +61,7 @@ export function PlayerSelectGrid({
         <span className="text-[14px] leading-[21px] font-medium text-[var(--color-contents-primary)]">
           {resolvedHeader}
         </span>
-        <span className="text-[14px] leading-[21px] font-medium tabular-nums text-[var(--color-contents-secondary)] text-right shrink-0">
+        <span className="text-[12px] leading-[18px] font-medium tabular-nums text-[var(--color-contents-secondary)] text-right shrink-0">
           {resolvedStatus}
         </span>
       </div>

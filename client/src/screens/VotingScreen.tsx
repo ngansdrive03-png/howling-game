@@ -109,7 +109,7 @@ export function VotingScreen({ playerView, onSubmitVote }: VotingScreenProps) {
             hasVoted
               ? ''
               : selectedPlayer
-                ? t('night.cards.selected1')
+                ? t('night.cards.selected')
                 : t('night.robber.ctaChoose')
           }
           selectedTag={t('vote.tag')}

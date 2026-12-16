@@ -33,7 +33,7 @@ export function AvatarPicker({
         <span className="text-[14px] leading-[21px] font-medium text-[var(--color-contents-primary)]">
           {t('join.avatarHeader')}
         </span>
-        <span className="text-[14px] leading-[21px] font-medium text-[var(--color-contents-select)] text-right shrink-0">
+        <span className="text-[12px] leading-[18px] font-medium text-[var(--color-contents-select)] text-right shrink-0">
           {t('join.avatarSelected', { avatar: selectedName })}
         </span>
       </div>
