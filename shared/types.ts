@@ -33,6 +33,9 @@ export type GamePhase =
 
 export type Locale = 'en' | 'vi';
 
+/** `blind`: votes stay hidden until Results. `open`: everyone sees who voted for whom live. */
+export type VoteMode = 'blind' | 'open';
+
 export type CentreIndex = 0 | 1 | 2;
 
 export interface RoleMeta {
@@ -57,6 +60,8 @@ export interface PlayerInfo {
 export interface RoomPlayer extends PlayerInfo {
   sessionToken: string;
   socketId: string | null;
+  /** When the player's connection dropped; null/undefined while connected. */
+  disconnectedAt?: number | null;
 }
 
 export type PublicPlayerView = PlayerInfo;
@@ -208,6 +213,7 @@ export interface RoomState {
   hostId: string;
   players: RoomPlayer[];
   selectedDeck: RoleId[];
+  voteMode: VoteMode;
   round: RoundState | null;
   roundNumber: number;
   createdAt: number;
@@ -239,6 +245,8 @@ export interface VotePlayerView {
   submittedCount: number;
   totalPlayers: number;
   myTargetId: string | null;
+  /** voterId -> targetId for submitted votes; null in `blind` mode. */
+  openVotes: Record<string, string> | null;
 }
 
 export interface PlayerView {
@@ -249,6 +257,7 @@ export interface PlayerView {
   isHost: boolean;
   players: PublicPlayerView[];
   selectedDeck: RoleId[];
+  voteMode: VoteMode;
   reveal: RevealPlayerView | null;
   night: NightPlayerView | null;
   discussionEndsAt: number | null;
@@ -267,6 +276,7 @@ export type RoomErrorCode =
   | 'invalid_deck'
   | 'not_ready'
   | 'min_players'
+  | 'seat_active'
   | 'unauthorized';
 
 export type RoomAck =
@@ -287,13 +297,18 @@ export interface ClientToServerEvents {
     ack?: (res: RoomAck) => void,
   ) => void;
   'room:reconnect': (
-    payload: { code: string; sessionToken: string },
+    /** `onlyIfAway` refuses with `seat_active` rather than taking over a seat that is still online. */
+    payload: { code: string; sessionToken: string; onlyIfAway?: boolean },
     ack?: (res: RoomAck) => void,
   ) => void;
   'room:leave': () => void;
   'lobby:toggleReady': () => void;
   'lobby:updateRoles': (
     payload: { deck: RoleId[] },
+    ack?: (res: ActionAck) => void,
+  ) => void;
+  'lobby:updateVoteMode': (
+    payload: { voteMode: VoteMode },
     ack?: (res: ActionAck) => void,
   ) => void;
   'lobby:startGame': (ack?: (res: ActionAck) => void) => void;

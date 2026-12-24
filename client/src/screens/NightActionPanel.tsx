@@ -87,9 +87,9 @@ function NightAllyCard({ player, role }: NightAllyCardProps) {
           src={AVATAR_ASSETS[player.avatar]}
           alt=""
           aria-hidden="true"
-          width={48}
-          height={48}
-          className="w-[48px] h-[48px] rounded-full shrink-0"
+          width={50}
+          height={50}
+          className="w-[50px] h-[50px] rounded-full shrink-0"
         />
         <div className="flex-1 min-w-0 flex flex-col">
           <p className="truncate font-serif-display text-[28px] leading-[35px] font-medium text-[var(--color-contents-primary)]">
@@ -203,7 +203,7 @@ function NightCardComparison({
 
       <span
         aria-hidden="true"
-        className="w-[24px] h-[24px] shrink-0 flex items-center justify-center text-[var(--color-contents-secondary)] mb-[31px]"
+        className="w-[24px] h-[24px] shrink-0 flex items-center justify-center text-[var(--color-contents-secondary)]"
       >
         {icon === 'arrow' && (
           <svg
@@ -376,7 +376,7 @@ export function NightActionPanel({
 
         {wolves.length > 0 ? (
           <>
-            <div className="flex flex-col gap-[12px] w-full">
+            <div className="flex flex-col gap-[10px] w-full">
               {wolves.map((wolf) => (
                 <NightAllyCard key={wolf.id} player={wolf} role="werewolf" />
               ))}
@@ -1016,7 +1016,7 @@ export function NightActionPanel({
               left={t('night.werewolf.header')}
               right={formatRevealCount(locale, t, fellowWolves.length)}
             />
-            <div className="flex flex-col gap-[12px] w-full">
+            <div className="flex flex-col gap-[10px] w-full">
               {fellowWolves.map((wolf) => (
                 <NightAllyCard key={wolf.id} player={wolf} role="werewolf" />
               ))}
@@ -1178,7 +1178,7 @@ export function NightActionPanel({
           />
 
           {fellowMasons.length > 0 ? (
-            <div className="flex flex-col gap-[12px] w-full">
+            <div className="flex flex-col gap-[10px] w-full">
               {fellowMasons.map((mason) => (
                 <NightAllyCard key={mason.id} player={mason} role="mason" />
               ))}

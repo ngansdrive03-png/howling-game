@@ -44,9 +44,9 @@ export function ResultsRow({
         src={AVATAR_ASSETS[player.avatar]}
         alt=""
         aria-hidden="true"
-        width={48}
-        height={48}
-        className="w-[48px] h-[48px] rounded-full shrink-0"
+        width={50}
+        height={50}
+        className="w-[50px] h-[50px] rounded-full shrink-0"
       />
 
       <div className="flex-1 min-w-0 flex flex-col gap-[2px]">

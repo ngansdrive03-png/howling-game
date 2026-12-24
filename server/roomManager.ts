@@ -118,6 +118,7 @@ export class RoomManager {
       hostId: playerId,
       players: [hostPlayer],
       selectedDeck: getDefaultDeck(MIN_PLAYERS),
+      voteMode: 'blind',
       round: null,
       roundNumber: 0,
       createdAt: timestamp,
@@ -150,12 +151,17 @@ export class RoomManager {
       return { ok: false, error: 'game_started' };
     }
 
+    const lowerNickname = nickname.toLowerCase();
+    const sameName = room.players.find((p) => p.nickname.toLowerCase() === lowerNickname);
+    if (sameName && !sameName.isHost && !sameName.connected) {
+      return this.reclaimLobbySeat(socketId, room, sameName, payload?.avatar);
+    }
+
     if (room.players.length >= MAX_PLAYERS) {
       return { ok: false, error: 'room_full' };
     }
 
-    const lowerNickname = nickname.toLowerCase();
-    if (room.players.some((p) => p.nickname.toLowerCase() === lowerNickname)) {
+    if (sameName) {
       return { ok: false, error: 'dup_nickname' };
     }
 
@@ -186,7 +192,7 @@ export class RoomManager {
 
   reconnectPlayer(
     socketId: string,
-    payload: { code?: unknown; sessionToken?: unknown } | undefined,
+    payload: { code?: unknown; sessionToken?: unknown; onlyIfAway?: unknown } | undefined,
   ): { ok: true; room: RoomState; player: RoomPlayer } | { ok: false; error: RoomErrorCode } {
     const code = this.normalizeCode(payload?.code);
     const room = this.rooms.get(code);
@@ -211,6 +217,10 @@ export class RoomManager {
       return { ok: false, error: 'unauthorized' };
     }
 
+    if (payload?.onlyIfAway === true && player.connected && player.socketId !== socketId) {
+      return { ok: false, error: 'seat_active' };
+    }
+
     this.detachSocketBeforeBind(socketId);
 
     if (player.socketId && player.socketId !== socketId) {
@@ -219,6 +229,7 @@ export class RoomManager {
 
     player.socketId = socketId;
     player.connected = true;
+    player.disconnectedAt = null;
     this.socketToBinding.set(socketId, { code, playerId: player.id });
     this.touchRoom(code);
 
@@ -242,6 +253,7 @@ export class RoomManager {
 
     player.connected = false;
     player.socketId = null;
+    player.disconnectedAt = this.now();
     return { room, player };
   }
 
@@ -286,6 +298,7 @@ export class RoomManager {
       this.socketToBinding.delete(socketId);
       player.connected = false;
       player.socketId = null;
+      player.disconnectedAt = this.now();
       let leftSet = this.leftAfterResults.get(room.code);
       if (!leftSet) {
         leftSet = new Set<string>();
@@ -300,7 +313,23 @@ export class RoomManager {
     this.socketToBinding.delete(socketId);
     player.connected = false;
     player.socketId = null;
+    player.disconnectedAt = this.now();
     return { kind: 'disconnected_mid_round', room };
+  }
+
+  /** Frees the lobby seats of guests who have been gone for at least `graceMs`. */
+  removeExpiredLobbyGuests(room: RoomState, graceMs: number): boolean {
+    if (room.phase !== 'LOBBY') return false;
+    const cutoff = this.now() - graceMs;
+    const remaining = room.players.filter(
+      (p) => p.isHost || p.connected || (p.disconnectedAt ?? 0) > cutoff,
+    );
+    if (remaining.length === room.players.length) return false;
+
+    room.players = remaining;
+    this.reindexSeats(room);
+    this.syncDefaultDeckIfNeeded(room);
+    return true;
   }
 
   markDeckCustomized(code: string): void {
@@ -339,6 +368,25 @@ export class RoomManager {
     this.customizedDecks.clear();
     this.leftAfterResults.clear();
     this.rooms.clear();
+  }
+
+  /** Gives a disconnected guest's lobby seat to someone rejoining under the same nickname. */
+  private reclaimLobbySeat(
+    socketId: string,
+    room: RoomState,
+    seat: RoomPlayer,
+    avatar: unknown,
+  ): RoomAck {
+    this.detachSocketBeforeBind(socketId);
+    seat.sessionToken = crypto.randomUUID();
+    seat.avatar = this.normalizeAvatar(avatar);
+    seat.ready = false;
+    seat.connected = true;
+    seat.disconnectedAt = null;
+    seat.socketId = socketId;
+    this.socketToBinding.set(socketId, { code: room.code, playerId: seat.id });
+    this.touchRoom(room.code);
+    return { ok: true, code: room.code, playerId: seat.id, sessionToken: seat.sessionToken };
   }
 
   private closeRoomHostLeft(room: RoomState): void {

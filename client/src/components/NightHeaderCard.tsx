@@ -51,7 +51,7 @@ export function NightHeaderCard(props: NightHeaderCardProps) {
             className="w-[64px] h-[64px] shrink-0"
           />
           <span className="font-sc-display text-[34px] leading-[42.5px] font-normal text-[var(--primitive-ink)]">
-            HOWLING
+            Howling
           </span>
           <span className="font-serif-display text-[12px] leading-[18px] font-normal text-[var(--color-role-inner)] text-center">
             by XG
@@ -109,11 +109,11 @@ export function NightHeaderCard(props: NightHeaderCardProps) {
           {description}
         </p>
 
-        <div className="min-w-[68px] h-[68px] shrink-0 bg-[var(--color-background-primary)] border border-[var(--color-border-primary)] rounded-[10px] px-[10px] py-[8px] flex flex-col items-center justify-center text-center">
-          <span className="font-serif-display font-medium text-[32px] leading-[32px] tabular-nums text-[var(--color-contents-select)]">
+        <div className="min-w-[62px] h-[62px] shrink-0 bg-[var(--color-background-primary)] border border-[var(--color-border-primary)] rounded-[10px] px-[8px] flex flex-col items-center justify-center text-center">
+          <span className="font-serif-display font-medium text-[28px] leading-[25px] tabular-nums text-[var(--color-contents-select)]">
             {displaySeconds}
           </span>
-          <span className="text-[14px] leading-[16px] font-normal text-[var(--color-contents-secondary)]">
+          <span className="text-[12px] leading-[14px] font-normal text-[var(--color-contents-secondary)]">
             {t('night.shared.countdownUnit')}
           </span>
         </div>

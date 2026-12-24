@@ -1052,4 +1052,157 @@ describe('Authoritative Room Server, Timers & Reconnection', () => {
       error: 'host_left',
     });
   });
+
+  const PASSIVE_DECK: RoleId[] = [
+    'villager',
+    'villager',
+    'villager',
+    'werewolf',
+    'tanner',
+    'hunter',
+  ];
+
+  async function startRound(host: TrackedClient) {
+    const ack = await emitWithAck<ActionAck>((done) => host.socket.emit('lobby:startGame', done));
+    expect(ack).toEqual({ ok: true });
+    await waitFor(() => host.latestView().phase === 'REVEAL', 2000, 'reveal');
+  }
+
+  async function startVote(clients: TrackedClient[]) {
+    await startRound(clients[0]);
+    for (const c of clients) c.socket.emit('reveal:markReady');
+    await waitFor(() => clients[0].latestView().phase === 'DISCUSS', 2000, 'discuss');
+    clients[0].socket.emit('discuss:endEarly');
+    await waitFor(() => clients.every((c) => c.latestView().phase === 'VOTE'), 2000, 'vote');
+  }
+
+  function vote(client: TrackedClient, targetPlayerId: string) {
+    return emitWithAck<ActionAck>((ack) =>
+      client.socket.emit('vote:submit', { targetPlayerId }, ack),
+    );
+  }
+
+  it('frees a lobby seat once a disconnected guest exceeds the grace period, but never the host', async () => {
+    const { url } = await startTestServer({ lobbyGraceMs: 60 });
+    const { code, host, g1, g2, tokens } = await setupThreePlayerLobby(url);
+
+    g1.socket.disconnect();
+    await waitFor(() => host.latestView().players.length === 2, 2000, 'ghost removed');
+    expect(host.latestView().players.map((p) => p.nickname)).toEqual(['Alice', 'Cara']);
+    const back = await connectClient(url);
+    expect(await reconnectAck(back, code, tokens.g1.sessionToken)).toEqual({
+      ok: false,
+      error: 'unauthorized',
+    });
+
+    host.socket.disconnect();
+    await sleep(120);
+    expect(g2.latestView().players.map((p) => p.nickname)).toEqual(['Alice', 'Cara']);
+  });
+
+  it('gives a disconnected guest their lobby seat back when they rejoin with the same nickname', async () => {
+    const { url } = await startTestServer();
+    const { code, host, g1, tokens } = await setupThreePlayerLobby(url);
+
+    const again = await connectClient(url);
+    expect(await joinRoomAck(again, code, 'bob')).toEqual({ ok: false, error: 'dup_nickname' });
+
+    g1.socket.disconnect();
+    await waitFor(() => host.latestView().players.some((p) => !p.connected), 2000, 'g1 away');
+    const ack = await joinRoomAck(again, code, 'bob');
+    expect(ack).toMatchObject({ ok: true, playerId: tokens.g1.playerId });
+    expect(ack.ok && ack.sessionToken).not.toBe(tokens.g1.sessionToken);
+    await waitFor(() => host.latestView().players.every((p) => p.connected), 2000, 'g1 back');
+    expect(host.latestView().players).toHaveLength(3);
+  });
+
+  it('refuses to start while a ready guest is disconnected', async () => {
+    const { url } = await startTestServer();
+    const { host, g1 } = await setupThreePlayerLobby(url);
+    g1.socket.disconnect();
+    await waitFor(() => host.latestView().players.some((p) => !p.connected), 2000, 'g1 away');
+    expect(
+      await emitWithAck<ActionAck>((ack) => host.socket.emit('lobby:startGame', ack)),
+    ).toEqual({ ok: false, error: 'not_ready' });
+  });
+
+  it('refuses an onlyIfAway reconnect while the seat is online and allows it once away', async () => {
+    const { url } = await startTestServer();
+    const { code, host, g1, tokens } = await setupThreePlayerLobby(url);
+    const tab = await connectClient(url);
+    const restore = () =>
+      emitWithAck<RoomAck>((ack) =>
+        tab.socket.emit(
+          'room:reconnect',
+          { code, sessionToken: tokens.g1.sessionToken, onlyIfAway: true },
+          ack,
+        ),
+      );
+    expect(await restore()).toEqual({ ok: false, error: 'seat_active' });
+    g1.socket.disconnect();
+    await waitFor(() => host.latestView().players.some((p) => !p.connected), 2000, 'g1 away');
+    expect(await restore()).toMatchObject({ ok: true, playerId: tokens.g1.playerId });
+  });
+
+  it('finishes voting without a player who left and never came back', async () => {
+    const { url } = await startTestServer({ roundGraceMs: 150, stepDurationMs: 20 });
+    const { host, g1, g2, tokens } = await setupThreePlayerLobby(url, PASSIVE_DECK);
+    await startVote([host, g1, g2]);
+
+    g2.socket.disconnect();
+    await vote(host, tokens.g1.playerId);
+    await vote(g1, tokens.host.playerId);
+    expect(host.latestView().phase).toBe('VOTE');
+
+    await waitFor(() => host.latestView().phase === 'RESULTS', 2000, 'results without g2');
+    expect(host.latestView().results?.votes).toEqual({
+      [tokens.host.playerId]: tokens.g1.playerId,
+      [tokens.g1.playerId]: tokens.host.playerId,
+    });
+  });
+
+  it('keeps waiting for a voter who reconnects within the grace period', async () => {
+    const { url } = await startTestServer({ roundGraceMs: 150, stepDurationMs: 20 });
+    const { code, host, g1, g2, tokens } = await setupThreePlayerLobby(url, PASSIVE_DECK);
+    await startVote([host, g1, g2]);
+    g2.socket.disconnect();
+    await vote(host, tokens.g1.playerId);
+    await vote(g1, tokens.host.playerId);
+
+    const g2Back = await connectClient(url);
+    expect((await reconnectAck(g2Back, code, tokens.g2.sessionToken)).ok).toBe(true);
+    await sleep(250);
+    expect(host.latestView().phase).toBe('VOTE');
+    await vote(g2Back, tokens.g1.playerId);
+    await waitFor(() => host.latestView().phase === 'RESULTS', 2000, 'results');
+    expect(host.latestView().results?.voteCounts[tokens.g1.playerId]).toBe(2);
+  });
+
+  it('continues from Reveal without a player who left', async () => {
+    const { url } = await startTestServer({ roundGraceMs: 80, stepDurationMs: 20 });
+    const { host, g1, g2 } = await setupThreePlayerLobby(url, PASSIVE_DECK);
+    await startRound(host);
+    g2.socket.disconnect();
+    host.socket.emit('reveal:markReady');
+    g1.socket.emit('reveal:markReady');
+    await waitFor(() => host.latestView().phase === 'DISCUSS', 2000, 'moved past reveal');
+  });
+
+  it('lets only the host set the vote mode, and shares votes live in open mode', async () => {
+    const { url } = await startTestServer({ stepDurationMs: 20 });
+    const { host, g1, g2, tokens } = await setupThreePlayerLobby(url, PASSIVE_DECK);
+    const setMode = (client: TrackedClient) =>
+      emitWithAck<ActionAck>((ack) =>
+        client.socket.emit('lobby:updateVoteMode', { voteMode: 'open' }, ack),
+      );
+    expect(await setMode(g1)).toEqual({ ok: false, error: 'unauthorized' });
+    expect(await setMode(host)).toEqual({ ok: true });
+    await startVote([host, g1, g2]);
+
+    await vote(host, tokens.g1.playerId);
+    await waitFor(() => g2.latestView().vote?.submittedCount === 1, 2000, 'first vote');
+    expect(g2.latestView().vote?.openVotes).toEqual({
+      [tokens.host.playerId]: tokens.g1.playerId,
+    });
+  });
 });

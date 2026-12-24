@@ -1,4 +1,5 @@
 import { AVATAR_ASSETS } from '@/assets';
+import { VoterStack } from '@/components/VoterStack';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { PublicPlayerView } from '@shared/types';
 
@@ -15,6 +16,8 @@ export interface PlayerSelectGridProps {
   selectedTag?: string;
   showChooseLabel?: boolean;
   className?: string;
+  /** Open voting: who has voted for each player, keyed by target id. */
+  votersByTarget?: Record<string, PublicPlayerView[]>;
 }
 
 /**
@@ -36,6 +39,7 @@ export function PlayerSelectGrid({
   selectedTag,
   showChooseLabel = false,
   className = '',
+  votersByTarget,
 }: PlayerSelectGridProps) {
   const { t } = useLanguage();
 
@@ -71,85 +75,103 @@ export function PlayerSelectGrid({
           const isSelf = player.id === myPlayerId;
           const isUnavailable = !allowSelf && isSelf;
           const isSelected = selectedIds.includes(player.id);
+          const voters = votersByTarget?.[player.id];
+          // Sits beside the select button, not inside it, so viewing voters never casts a vote
+          const voterStack = voters?.length ? (
+            <VoterStack targetName={player.nickname} voters={voters} />
+          ) : null;
 
           if (isUnavailable) {
             return (
               <div
                 key={player.id}
-                aria-disabled="true"
-                className="bg-[var(--color-input-bg)] border border-transparent rounded-[var(--radius-12)] px-[12px] py-[10px] min-h-[72px] flex items-center gap-[10px] opacity-75 cursor-not-allowed min-w-0"
+                className="bg-[var(--color-input-bg)] border border-transparent rounded-[var(--radius-12)] flex flex-col min-w-0"
               >
-                <img
-                  src={AVATAR_ASSETS[player.avatar]}
-                  alt=""
-                  aria-hidden="true"
-                  width={46}
-                  height={46}
-                  className="w-[46px] h-[46px] rounded-full shrink-0 opacity-75"
-                />
-                <div className="flex-1 min-w-0 flex flex-col gap-[2px]">
-                  <p className="truncate text-[14px] leading-[21px] font-semibold text-[var(--color-input-text-secondary)]">
-                    {player.nickname}
-                  </p>
-                  <p className="truncate text-[12px] leading-[18px] font-normal text-[var(--color-input-text-secondary)]">
-                    {t('night.cards.you')}
-                  </p>
+                <div
+                  aria-disabled="true"
+                  className="px-[12px] py-[10px] min-h-[70px] flex items-center gap-[10px] opacity-75 cursor-not-allowed min-w-0"
+                >
+                  <img
+                    src={AVATAR_ASSETS[player.avatar]}
+                    alt=""
+                    aria-hidden="true"
+                    width={48}
+                    height={48}
+                    className="w-[48px] h-[48px] rounded-full shrink-0 opacity-75"
+                  />
+                  <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
+                    <p className="truncate text-[14px] leading-[21px] font-semibold text-[var(--color-input-text-secondary)]">
+                      {player.nickname}
+                    </p>
+                    <p className="truncate text-[12px] leading-[18px] font-normal text-[var(--color-input-text-secondary)]">
+                      {t('night.cards.you')}
+                    </p>
+                  </div>
                 </div>
+                {voterStack}
               </div>
             );
           }
 
           return (
-            <button
+            <div
               key={player.id}
-              type="button"
-              onClick={() => onTogglePlayer(player.id)}
-              disabled={disabled}
-              aria-pressed={isSelected}
-              className={`bg-[var(--color-input-bg)] border rounded-[var(--radius-12)] px-[12px] py-[10px] min-h-[72px] flex items-start justify-between gap-[8px] text-left transition-colors min-w-0 ${
+              className={`bg-[var(--color-input-bg)] border rounded-[var(--radius-12)] flex flex-col min-w-0 transition-colors ${
                 isSelected
                   ? 'border-[var(--color-input-border-select)]'
                   : 'border-[var(--color-input-border-default)] hover:border-[var(--color-border-select)]/60'
-              } ${disabled ? 'cursor-default opacity-85' : 'cursor-pointer'}`}
+              }`}
             >
-              <div className="flex items-center gap-[10px] min-w-0 flex-1 my-auto">
-                <img
-                  src={AVATAR_ASSETS[player.avatar]}
-                  alt=""
-                  aria-hidden="true"
-                  width={46}
-                  height={46}
-                  className="w-[46px] h-[46px] rounded-full shrink-0"
-                />
-                <div className="flex-1 min-w-0 flex flex-col gap-[2px]">
-                  <p className="truncate text-[14px] leading-[21px] font-semibold text-[var(--color-input-text-primary)]">
-                    {player.nickname}
-                  </p>
-                  {isSelected ? (
-                    <span className="truncate text-[12px] leading-[18px] font-semibold text-[var(--color-contents-select)]">
-                      {resolvedTag}
-                    </span>
-                  ) : showChooseLabel ? (
-                    <span className="truncate text-[12px] leading-[18px] font-normal text-[var(--color-input-text-secondary)]">
-                      {t('night.cards.choose')}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <span
-                aria-hidden="true"
-                className={`w-[14px] h-[14px] rounded-full shrink-0 mt-[2px] flex items-center justify-center border transition-colors ${
-                  isSelected
-                    ? 'border-[var(--color-border-select)]'
-                    : 'border-[var(--color-avatar-border-default)]'
+              <button
+                type="button"
+                onClick={() => onTogglePlayer(player.id)}
+                disabled={disabled}
+                aria-pressed={isSelected}
+                className={`w-full flex-1 px-[12px] py-[10px] min-h-[70px] flex items-start justify-between gap-[8px] text-left min-w-0 ${
+                  disabled ? 'cursor-default opacity-85' : 'cursor-pointer'
                 }`}
               >
-                {isSelected && (
-                  <span className="w-[6px] h-[6px] rounded-full bg-[var(--color-border-select)]" />
-                )}
-              </span>
-            </button>
+                <div className="flex items-center gap-[10px] min-w-0 flex-1 my-auto">
+                  <img
+                    src={AVATAR_ASSETS[player.avatar]}
+                    alt=""
+                    aria-hidden="true"
+                    width={50}
+                    height={50}
+                    className="w-[50px] h-[50px] rounded-full shrink-0"
+                  />
+                  {/* Always two rows tall, so the name stays in the top row with or without a tag below */}
+                  <div className="flex-1 min-w-0 min-h-[43px] flex flex-col gap-[4px]">
+                    <p className="truncate text-[14px] leading-[21px] font-semibold text-[var(--color-input-text-primary)]">
+                      {player.nickname}
+                    </p>
+                    {isSelected ? (
+                      <span className="truncate text-[12px] leading-[18px] font-semibold text-[var(--color-contents-select)]">
+                        {resolvedTag}
+                      </span>
+                    ) : showChooseLabel ? (
+                      <span className="truncate text-[12px] leading-[18px] font-normal text-[var(--color-input-text-secondary)]">
+                        {t('night.cards.choose')}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className={`w-[14px] h-[14px] rounded-full shrink-0 flex items-center justify-center border transition-colors ${
+                    isSelected
+                      ? 'border-[var(--color-border-select)]'
+                      : 'border-[var(--color-avatar-border-default)]'
+                  }`}
+                >
+                  {isSelected && (
+                    <span className="w-[6px] h-[6px] rounded-full bg-[var(--color-border-select)]" />
+                  )}
+                </span>
+              </button>
+              {voterStack}
+            </div>
           );
         })}
       </div>

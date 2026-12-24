@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { NavBar } from '@/components/NavBar';
 import { NightHeaderCard } from '@/components/NightHeaderCard';
+import { WolfRunner } from '@/components/WolfRunner';
 import { PhasesBar } from '@/components/PhasesBar';
 import { useLanguage } from '@/hooks/useLanguage';
 import { NightActionPanel } from '@/screens/NightActionPanel';
 import type { ActionAck, NightActionInput, PlayerView } from '@shared/types';
+
+/** Someone mid-game when their turn starts must not hit a real card or button by accident. */
+const TURN_TAP_GUARD_MS = 700;
 
 export interface NightScreenProps {
   playerView: PlayerView;
@@ -47,6 +51,15 @@ export function NightScreen({
     setSubmitting(false);
   }, [night?.stepIndex, playerView.roundNumber]);
 
+  const turnKey =
+    night?.isMyTurn && !night.screenHidden ? `${playerView.roundNumber}-${night.stepIndex}` : null;
+  const [tappableTurn, setTappableTurn] = useState<string | null>(null);
+  useEffect(() => {
+    if (turnKey === null) return;
+    const timer = window.setTimeout(() => setTappableTurn(turnKey), TURN_TAP_GUARD_MS);
+    return () => window.clearTimeout(timer);
+  }, [turnKey]);
+
   if (!night) {
     return null;
   }
@@ -81,7 +94,7 @@ export function NightScreen({
 
       <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center gap-[18px]">
         {(isWaiting || isHidden || !isActive) && (
-          <div className="flex-1 w-full flex flex-col items-center justify-between gap-[18px] pt-[6px]">
+          <div className="flex-1 w-full flex flex-col items-center pt-[6px]">
             <div className="w-full flex flex-col items-center gap-[18px]">
               <NightHeaderCard
                 variant={isHidden ? 'hidden' : 'wait'}
@@ -98,6 +111,11 @@ export function NightScreen({
               </div>
             </div>
 
+            {/* Takes all the space between the wait text and the hint, with the game centred in it */}
+            <div className="flex-1 w-full flex flex-col items-center justify-center py-[8px]">
+              <WolfRunner />
+            </div>
+
             <p className="w-full text-center text-[12px] leading-[18px] font-normal text-[var(--color-contents-secondary)]">
               {t('night.cta.timerHint')}
             </p>
@@ -105,16 +123,22 @@ export function NightScreen({
         )}
 
         {isActive && (
-          <NightActionPanel
-            key={`${playerView.roundNumber}-${night.stepIndex}`}
-            night={night}
-            players={playerView.players}
-            myPlayerId={playerView.myPlayerId}
-            secondsRemaining={secondsRemaining}
-            submitting={submitting}
-            onSubmitAction={handleSubmitAction}
-            onHideScreen={onHideNightScreen}
-          />
+          <div
+            className={`flex-1 w-full flex flex-col items-center gap-[18px] ${
+              tappableTurn === turnKey ? '' : 'pointer-events-none'
+            }`}
+          >
+            <NightActionPanel
+              key={`${playerView.roundNumber}-${night.stepIndex}`}
+              night={night}
+              players={playerView.players}
+              myPlayerId={playerView.myPlayerId}
+              secondsRemaining={secondsRemaining}
+              submitting={submitting}
+              onSubmitAction={handleSubmitAction}
+              onHideScreen={onHideNightScreen}
+            />
+          </div>
         )}
       </main>
     </div>

@@ -1,5 +1,30 @@
 # Howling — Fix Log
 
+## 2026-12-25 · Playtest fixes & open voting
+Source: playtest feedback (no Figma node; the vote-style picker, voter avatars and voter list still need a design pass)
+
+- **Ghost players (`useGameSocket.ts`, `roomManager.ts`, `gameController.ts`):** The seat token is now also kept in `localStorage`, so closing the tab or leaving the site and returning restores the same seat. A second tab does not take over a seat that is still online (`seat_active`). Disconnected guests lose their lobby seat after 60s (`DEFAULT_LOBBY_GRACE_MS`), and rejoining under the same nickname reclaims it sooner. A phone that returns after expiry rejoins the lobby automatically.
+- **Ready status (`PlayerCard.tsx`, `LobbyScreen.tsx`, `gameController.ts`):** Cards showed `connected && ready` while Start checked only `ready`. Both now require both, and dropped players show `Mất kết nối` / `Disconnected`.
+- **Stuck Reveal / Vote (`gameController.ts`):** Once everyone present has acted, players disconnected for 30s (`DEFAULT_ROUND_GRACE_MS`) are skipped; in Vote they abstain. Updated the no-elimination copy, since "everyone got 1 vote" is no longer always true.
+- **Accidental Back (`useDeviceGuards.ts`):** Browser Back / edge swipe is absorbed from Reveal through Vote.
+- **Screen stays awake (`useDeviceGuards.ts`):** Holds a wake lock during Reveal and Night. Turn vibration was tried and removed: it reveals who is acting, and iPhone browsers do not support it.
+- **Player card alignment (`PlayerSelectGrid.tsx`):** Names sit in the top row as in Figma, with the row below reserved for the selection tag, so they no longer shift when selected.
+- **Vote style (`VoteModePicker.tsx`, `VotingScreen.tsx`, `PlayerSelectGrid.tsx`, `projection.ts`):** Host picks `Vote kín` (default) or `Vote công khai` in the lobby. Open mode shows the vote total and up to 4 overlapping voter avatars on each target (`VoterStack.tsx`); tapping them lists every voter's name, so cards stay the same height with 15 players. Blind mode never sends votes to other clients before Results.
+- **Night wait-screen runner (`WolfRunner.tsx`, `client/src/game/wolfRunner.ts`, `NightScreen.tsx`):** Tap-to-jump werewolf game under the wait text, so waiting players keep watching and everyone is tapping. Local only. Taps are ignored for 700ms when a real turn starts. Constant speed and no score, so it stays a way to pass time. The wait card keeps its fixed `330px` size; the game is `96px` tall on every phone, centred in the space below it.
+- **Vietnamese copy (`shared/i18n/vi.ts`):** Night step label changed from `BƯỚC` to `VAI TRÒ`; reviewed wording for open voting, disconnect notice and no-elimination results.
+
+## 2026-12-25 · Figma size & alignment audit
+Source: Figma page `Screen` (sections `00`–`06`), measured at 100%. The compact spacing from 2026-12-13 (titles, nav bar, margins, gaps) is kept on purpose.
+
+- **Lobby status dot (`PlayerCard.tsx`):** Moved from the name row to the card's top-right corner.
+- **Avatar sizes:** `50px` in `PlayerCard`, `PlayerSelectGrid` (own disabled card `48px`), `ResultsRow` (rows now `72px`), `NightAllyCard` and `AvatarPicker` (`44px` below 380px wide).
+- **Player select card (`PlayerSelectGrid.tsx`):** `74px` → `72px` tall, radio dot up `2px`, name/tag gap `2px` → `4px`.
+- **Night turn timer (`NightHeaderCard.tsx`):** Box `68px` → `62px`, digits `32px` → `28px`, unit `14px` → `12px`.
+- **Card-back wordmark (`GameCard.tsx`, `NightHeaderCard.tsx`):** `HOWLING` → `Howling`, so the small-caps font shows a large H. The nav bar stays all caps.
+- **Night cards (`GameCard.tsx`, `NightActionPanel.tsx`):** Selected centre card no longer lifts; swap/arrow icon is centred on card plus caption; ally cards are `10px` apart.
+- **Outlined button (`Button.tsx`):** `48px` → `46px`, matching filled buttons.
+- **Avatar names (`AvatarPicker.tsx`):** `13px` → `14px`.
+
 ## 2026-12-17 · Fix-Log-02
 Source: Figma section `Fix-Log-02` (`node-id=2050-7065`)
 

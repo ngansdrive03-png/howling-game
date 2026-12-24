@@ -58,7 +58,7 @@ export function GameCard({
         }`
       : `w-full max-w-[106px] bg-[var(--color-role-medallion)] rounded-[var(--radius-12)] transition-all ${
           isSelected
-            ? 'border-2 border-[var(--color-border-select)] p-[5px] -translate-y-0.5 shadow-[0_6px_18px_rgba(198,186,240,0.14)]'
+            ? 'ring-2 ring-[var(--color-border-select)] p-[7px] shadow-[0_6px_18px_rgba(198,186,240,0.14)]'
             : isRevealed
               ? 'border border-[var(--color-border-select)] p-[6px]'
               : 'border border-[var(--color-role-outer)] p-[6px]'
@@ -123,7 +123,7 @@ export function GameCard({
               className="w-[64px] h-[64px] shrink-0"
             />
             <span className="font-sc-display text-[34px] leading-[42.5px] font-normal text-[var(--primitive-ink)]">
-              HOWLING
+              Howling
             </span>
             {resolvedShowCredit && (
               <span className="font-serif-display text-[12px] leading-[18px] font-normal text-[var(--color-role-inner)] text-center">
@@ -177,7 +177,7 @@ export function GameCard({
             isSelected ? 'text-[var(--primitive-ink)]' : 'text-[var(--primitive-muted)]'
           }`}
         >
-          HOWLING
+          Howling
         </span>
         {resolvedShowCredit && (
           <span className="font-serif-display text-[11px] leading-[14px] font-normal text-[var(--color-role-inner)] text-center">

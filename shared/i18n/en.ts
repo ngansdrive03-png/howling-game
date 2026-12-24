@@ -72,6 +72,12 @@ export const en = {
   'lobby.status.ready': 'Ready',
   'lobby.status.readyYou': 'Ready · You',
   'lobby.status.notReady': 'Not ready',
+  'lobby.status.away': 'Disconnected',
+  'lobby.voteMode.header': 'Voting style',
+  'lobby.voteMode.blind': 'Blind vote',
+  'lobby.voteMode.open': 'Open vote',
+  'lobby.voteMode.blindHint': 'Votes stay hidden until everyone submits.',
+  'lobby.voteMode.openHint': 'Everyone sees who voted for whom as votes come in.',
   'lobby.rolesHeader': 'Tonight’s roles',
   'lobby.rolesSubtitle': '{cards} cards · {players} players + {centre} in the centre',
   'lobby.roles.edit': 'Edit roles',
@@ -171,6 +177,9 @@ export const en = {
   'night.cta.hideScreen': 'Hide screen',
   'night.cta.skip': 'Don’t look',
   'night.cta.hint': 'Only you will see the card you choose.',
+  'night.runner.label': 'Werewolf jumping game. Tap to jump.',
+  'night.runner.start': 'Tap to make the werewolf run',
+  'night.runner.over': 'Ouch! Tap to run again',
   'night.cta.timerHint': 'Continues automatically when time runs out.',
   'night.cards.section': 'Centre cards',
   'night.cards.sectionHint': 'Tap a card to select it.',
@@ -280,6 +289,12 @@ export const en = {
   'vote.ctaVoted': 'Voted for {name} ✓',
   'vote.ctaWait': 'Vote locked in',
   'vote.hintChoose': 'Votes are final and stay hidden until everyone submits.',
+  'vote.hintChooseOpen': 'Votes are final and everyone can see them.',
+  'vote.showVoters': '{votes} for {name}. Show who voted',
+  'vote.votersTitle': 'Voted for {name}',
+  'vote.closeVoters': 'Close',
+  'vote.awayHint':
+    'Someone lost connection. If they’re away for 30 seconds without voting, the game continues without their vote.',
   'vote.hintSelected': 'Results appear automatically once everyone votes.',
   'vote.hintWait': 'Waiting for {remaining} more {playerWord} to vote…',
 
@@ -297,9 +312,9 @@ export const en = {
   'results.summary.werewolf': '{name} was eliminated with {votes}. The Werewolves survived the night.',
   'results.summary.tanner': '{name} was eliminated with {votes}. Just what they wanted.',
   'results.summary.noElimWerewolf':
-    'Every player got 1 vote, so no one was eliminated. The Werewolves survived.',
+    'No one got 2 or more votes, so no one was eliminated. The Werewolves survived.',
   'results.summary.noElimVillage':
-    'Every player got 1 vote, so no one was eliminated. No Werewolves were in play — the village is safe.',
+    'No one got 2 or more votes, so no one was eliminated. No Werewolves were in play — the village is safe.',
   'results.summary.minionNoWerewolf':
     '{name} was eliminated with {votes}. With no Werewolves in play, the Minion claims victory.',
   'results.summary.hunter': '{hunter} (Hunter) was eliminated and took {target} ({targetRole}) down too.',

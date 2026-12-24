@@ -6,7 +6,7 @@ import { PlayerSelectGrid } from '@/components/PlayerSelectGrid';
 import { VotingProgress } from '@/components/VotingProgress';
 import { useLanguage } from '@/hooks/useLanguage';
 import { formatPlayerWord } from '@shared/i18n/index';
-import type { ActionAck, PlayerView } from '@shared/types';
+import type { ActionAck, PlayerView, PublicPlayerView } from '@shared/types';
 
 export interface VotingScreenProps {
   playerView: PlayerView;
@@ -34,6 +34,17 @@ export function VotingScreen({ playerView, onSubmitVote }: VotingScreenProps) {
     () => [...playerView.players].sort((a, b) => a.seatIndex - b.seatIndex),
     [playerView.players],
   );
+
+  const openVotes = vote?.openVotes;
+  const votersByTarget = useMemo(() => {
+    if (!openVotes) return undefined;
+    const grouped: Record<string, PublicPlayerView[]> = {};
+    for (const voter of sortedPlayers) {
+      const targetId = openVotes[voter.id];
+      if (targetId) (grouped[targetId] ??= []).push(voter);
+    }
+    return grouped;
+  }, [openVotes, sortedPlayers]);
 
   if (!vote) {
     return null;
@@ -63,7 +74,7 @@ export function VotingScreen({ playerView, onSubmitVote }: VotingScreenProps) {
 
   let buttonVariant: 'primary' | 'disabled' = 'disabled';
   let buttonLabel = t('vote.ctaChoose');
-  let hintText = t('vote.hintChoose');
+  let hintText = t(openVotes ? 'vote.hintChooseOpen' : 'vote.hintChoose');
 
   if (hasVoted && selectedPlayer) {
     buttonVariant = 'disabled';
@@ -113,7 +124,17 @@ export function VotingScreen({ playerView, onSubmitVote }: VotingScreenProps) {
                 : t('night.robber.ctaChoose')
           }
           selectedTag={t('vote.tag')}
+          votersByTarget={votersByTarget}
         />
+
+        {sortedPlayers.some((p) => !p.connected) && (
+          <p
+            role="status"
+            className="w-full text-center text-[12px] leading-[18px] text-[var(--color-contents-secondary)]"
+          >
+            {t('vote.awayHint')}
+          </p>
+        )}
 
         <Button
           variant={buttonVariant}

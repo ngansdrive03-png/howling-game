@@ -101,5 +101,5 @@ npm test
 
 - **12 Classic ONUW Roles:** Werewolf (up to 3), Minion, Mason (2), Seer, Robber, Troublemaker, Drunk, Insomniac, Villager (up to 6), Hunter, Tanner, and Doppelganger.
 - **Anti-Telltale Night Timers:** Every active role in the deck gets a fixed step timer (including roles tucked into the 3 centre cards), and tapping **Hide screen** hides your screen locally without cutting the timer short.
-- **Refresh-Safe Rooms:** Refreshing a phone browser mid-round automatically reconnects you to your seat and private view via `sessionStorage`.
+- **Refresh-Safe Rooms:** Refreshing, closing the tab, or leaving the site and coming back reconnects you to your seat and private view (`sessionStorage`, with a `localStorage` fallback).
 - **Full Win Matrix & Overnight Recap:** Handles ties, 1-vote-each no-elimination rounds, Hunter chain-kills, Minion 0-Werewolf wins, Tanner solo wins, and a step-by-step morning recap.

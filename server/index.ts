@@ -12,6 +12,8 @@ import { RoomManager } from './roomManager';
 export interface GameServerOptions {
   stepDurationMs?: number;
   discussionDurationMs?: number;
+  lobbyGraceMs?: number;
+  roundGraceMs?: number;
   idleTimeoutMs?: number;
   rng?: () => number;
   now?: () => number;
@@ -79,6 +81,8 @@ export function createGameServer(options: GameServerOptions = {}): GameServer {
     {
       stepDurationMs: options.stepDurationMs,
       discussionDurationMs: options.discussionDurationMs,
+      lobbyGraceMs: options.lobbyGraceMs,
+      roundGraceMs: options.roundGraceMs,
       rng: options.rng,
       now: options.now,
     },
@@ -110,6 +114,11 @@ export function createGameServer(options: GameServerOptions = {}): GameServer {
 
     socket.on('lobby:updateRoles', (payload, ack) => {
       const res = controller.handleUpdateRoles(socket.id, payload);
+      if (typeof ack === 'function') ack(res);
+    });
+
+    socket.on('lobby:updateVoteMode', (payload, ack) => {
+      const res = controller.handleUpdateVoteMode(socket.id, payload);
       if (typeof ack === 'function') ack(res);
     });
 

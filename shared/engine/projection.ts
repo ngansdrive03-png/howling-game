@@ -98,6 +98,7 @@ function buildVoteView(room: RoomState, round: RoundState, playerId: string): Vo
     submittedCount,
     totalPlayers: room.players.length,
     myTargetId: round.votes[playerId] ?? null,
+    openVotes: room.voteMode === 'open' ? { ...round.votes } : null,
   };
 }
 
@@ -118,6 +119,7 @@ export function getPlayerView(room: RoomState, playerId: string): PlayerView {
     isHost: me.id === room.hostId,
     players: room.players.map(toPublicPlayer),
     selectedDeck: [...room.selectedDeck],
+    voteMode: room.voteMode,
     reveal: room.phase === 'REVEAL' && round ? buildRevealView(room, round, playerId) : null,
     night: room.phase === 'NIGHT' && round ? buildNightView(round, playerId) : null,
     discussionEndsAt: room.phase === 'DISCUSS' && round ? round.discussionEndsAt : null,

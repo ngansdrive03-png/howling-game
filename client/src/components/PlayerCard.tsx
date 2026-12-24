@@ -29,8 +29,8 @@ export function PlayerCard({
   const { t } = useLanguage();
 
   const isHostClosed = player.isHost && hostLeft;
-  const isDisconnectedGuest = !player.isHost && !player.connected;
-  const isReady = !isHostClosed && (player.isHost || (player.connected && player.ready));
+  const isAway = !isHostClosed && !player.connected;
+  const isReady = !isHostClosed && player.connected && (player.isHost || player.ready);
 
   const tone: PlayerCardStatusTone = isHostClosed
     ? 'left'
@@ -42,6 +42,8 @@ export function PlayerCard({
   if (!subtitle) {
     if (isHostClosed) {
       subtitle = t('lobby.status.hostLeft');
+    } else if (isAway) {
+      subtitle = t('lobby.status.away');
     } else if (player.isHost && isMe) {
       subtitle = t('lobby.status.hostYou');
     } else if (player.isHost) {
@@ -66,21 +68,25 @@ export function PlayerCard({
 
   return (
     <div
-      className={`bg-[var(--color-input-bg)] border border-[var(--color-input-border-default)] rounded-[var(--radius-12)] px-[10px] py-[8px] min-h-[68px] flex items-center gap-[8px] min-w-0 ${className}`}
+      className={`relative bg-[var(--color-input-bg)] border border-[var(--color-input-border-default)] rounded-[var(--radius-12)] pl-[10px] pr-[5px] py-[8px] min-h-[68px] flex items-center gap-[9px] min-w-0 ${className}`}
     >
       <img
         src={AVATAR_ASSETS[player.avatar]}
         alt=""
         aria-hidden="true"
-        width={48}
-        height={48}
-        className={`w-[46px] h-[46px] rounded-full shrink-0 ${
-          isHostClosed || isDisconnectedGuest ? 'opacity-60' : ''
+        width={50}
+        height={50}
+        className={`w-[50px] h-[50px] rounded-full shrink-0 ${
+          isHostClosed || isAway ? 'opacity-60' : ''
         }`}
       />
 
       <div className="flex-1 min-w-0 flex flex-col justify-center">
-        <div className="flex items-center justify-between gap-[6px] min-w-0">
+        <div
+          className={`flex items-center justify-between gap-[6px] min-w-0 ${
+            variant === 'compact' ? 'pr-[18px]' : ''
+          }`}
+        >
           <p className="truncate text-[14px] leading-[21px] font-semibold text-[var(--color-input-text-primary)]">
             {player.nickname}
           </p>
@@ -88,7 +94,7 @@ export function PlayerCard({
           {variant === 'compact' ? (
             <span
               aria-hidden="true"
-              className={`w-[7px] h-[7px] rounded-full shrink-0 ${dotColorClass}`}
+              className={`absolute top-[14px] right-[12px] w-[7px] h-[7px] rounded-full ${dotColorClass}`}
             />
           ) : (
             <span

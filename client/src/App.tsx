@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavBar } from '@/components/NavBar';
+import { useBackGuard, useWakeLock } from '@/hooks/useDeviceGuards';
 import { useGameSocket } from '@/hooks/useGameSocket';
 import { LanguageProvider, useLanguage } from '@/hooks/useLanguage';
 import { CreateRoomScreen } from '@/screens/CreateRoomScreen';
@@ -47,6 +48,7 @@ function AppShell() {
     leaveRoom,
     toggleReady,
     updateRoles,
+    updateVoteMode,
     startGame,
     markRevealReady,
     submitNightAction,
@@ -55,6 +57,12 @@ function AppShell() {
     submitVote,
     playAgain,
   } = useGameSocket();
+
+  const phase = playerView?.phase;
+  useBackGuard(
+    phase === 'REVEAL' || phase === 'NIGHT' || phase === 'DISCUSS' || phase === 'VOTE',
+  );
+  useWakeLock(phase === 'REVEAL' || phase === 'NIGHT');
 
   const [initialInviteCode, setInitialInviteCode] = useState<string>(() => readRoomCodeFromUrl());
   const [entryRoute, setEntryRoute] = useState<EntryRoute>(() =>
@@ -145,6 +153,7 @@ function AppShell() {
         onLeaveRoom={handleLeaveRoom}
         onToggleReady={toggleReady}
         onUpdateRoles={updateRoles}
+        onUpdateVoteMode={updateVoteMode}
         onStartGame={startGame}
         serverError={error}
         onClearError={clearError}

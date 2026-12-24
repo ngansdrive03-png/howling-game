@@ -10,6 +10,7 @@ import type {
   RoomAck,
   RoomErrorCode,
   ServerToClientEvents,
+  VoteMode,
 } from '@shared/types';
 
 export const SESSION_STORAGE_KEY = 'howling.session';
@@ -18,6 +19,8 @@ const ACK_TIMEOUT_MS = 10_000;
 export interface SavedSession {
   roomCode: string;
   sessionToken: string;
+  nickname?: string;
+  avatar?: AvatarId;
 }
 
 export interface SocketErrorState {
@@ -27,12 +30,18 @@ export interface SocketErrorState {
 
 export type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
-function readSavedSession(): SavedSession | null {
-  if (typeof window === 'undefined') {
+function getStorage(kind: 'tab' | 'device'): Storage | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return kind === 'tab' ? window.sessionStorage : window.localStorage;
+  } catch {
     return null;
   }
+}
+
+function readStorage(kind: 'tab' | 'device'): SavedSession | null {
   try {
-    const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+    const raw = getStorage(kind)?.getItem(SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedSession>;
     if (
@@ -44,6 +53,8 @@ function readSavedSession(): SavedSession | null {
       return {
         roomCode: parsed.roomCode,
         sessionToken: parsed.sessionToken,
+        nickname: typeof parsed.nickname === 'string' ? parsed.nickname : undefined,
+        avatar: parsed.avatar,
       };
     }
   } catch {
@@ -52,23 +63,36 @@ function readSavedSession(): SavedSession | null {
   return null;
 }
 
+/**
+ * This tab's own session wins. Otherwise fall back to the device copy, which is what
+ * survives closing the tab or leaving the site. An invite link to another room beats both.
+ */
+function readSavedSession(): { session: SavedSession; fromDevice: boolean } | null {
+  if (typeof window === 'undefined') return null;
+  const invited = new URLSearchParams(window.location.search).get('room')?.trim().toUpperCase();
+  const tab = readStorage('tab');
+  const session = tab ?? readStorage('device');
+  if (!session || (invited && invited !== session.roomCode)) return null;
+  return { session, fromDevice: !tab };
+}
+
 function writeSavedSession(session: SavedSession): void {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  try {
-    window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-  } catch {
-    // Ignore storage access errors
+  for (const kind of ['tab', 'device'] as const) {
+    try {
+      getStorage(kind)?.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    } catch {
+      // Ignore storage access errors
+    }
   }
 }
 
-function clearSavedSession(): void {
-  if (typeof window === 'undefined') {
-    return;
-  }
+function clearSavedSession(session: SavedSession | null): void {
   try {
-    window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    getStorage('tab')?.removeItem(SESSION_STORAGE_KEY);
+    // Another tab may have saved a different seat since; leave that one alone
+    if (session && readStorage('device')?.sessionToken === session.sessionToken) {
+      getStorage('device')?.removeItem(SESSION_STORAGE_KEY);
+    }
   } catch {
     // Ignore storage access errors
   }
@@ -116,6 +140,7 @@ export interface UseGameSocketReturn {
   leaveRoom: () => void;
   toggleReady: () => void;
   updateRoles: (deck: RoleId[]) => Promise<ActionAck>;
+  updateVoteMode: (voteMode: VoteMode) => void;
   startGame: () => Promise<ActionAck>;
   markRevealReady: () => void;
   submitNightAction: (action: NightActionInput) => Promise<ActionAck>;
@@ -126,17 +151,19 @@ export interface UseGameSocketReturn {
 }
 
 /**
- * Manages the Socket.IO connection, sessionStorage refresh recovery,
+ * Manages the Socket.IO connection, saved-session recovery,
  * authoritative PlayerView updates, and typed room/gameplay actions.
  */
 export function useGameSocket(): UseGameSocketReturn {
   const socketRef = useRef<GameSocket | null>(null);
-  const sessionRef = useRef<SavedSession | null>(readSavedSession());
+  const sessionRef = useRef<SavedSession | null>(null);
+  /** True until the stored session has been tried, so a tab sitting on Home never grabs a seat later. */
+  const shouldRestoreRef = useRef(true);
   const playerViewRef = useRef<PlayerView | null>(null);
 
   const [playerView, setPlayerView] = useState<PlayerView | null>(null);
   const [connected, setConnected] = useState(false);
-  const [reconnecting, setReconnecting] = useState(() => sessionRef.current !== null);
+  const [reconnecting, setReconnecting] = useState(() => readSavedSession() !== null);
   const [error, setError] = useState<SocketErrorState | null>(null);
 
   useEffect(() => {
@@ -164,16 +191,40 @@ export function useGameSocket(): UseGameSocketReturn {
       }
     };
 
+    const finishReconnect = (saved: SavedSession, res: RoomAck) => {
+      setReconnecting(false);
+      if (res.ok) {
+        const nextSession = { ...saved, roomCode: res.code, sessionToken: res.sessionToken };
+        sessionRef.current = nextSession;
+        writeSavedSession(nextSession);
+        return;
+      }
+      if (res.error === 'seat_active') {
+        // Still being played in another tab: start this one fresh
+        sessionRef.current = null;
+        setError(null);
+        return;
+      }
+      clearSavedSession(saved);
+      sessionRef.current = null;
+      setPlayerView(null);
+      if (res.error !== 'host_left') {
+        setError(null);
+      }
+    };
+
     const handleConnect = () => {
       setConnected(true);
       clearPendingReconnect();
-      const saved = sessionRef.current ?? readSavedSession();
+      const stored =
+        !sessionRef.current && shouldRestoreRef.current ? readSavedSession() : null;
+      const saved = sessionRef.current ?? stored?.session;
       if (!saved) {
+        shouldRestoreRef.current = false;
         setReconnecting(false);
         return;
       }
 
-      sessionRef.current = saved;
       setReconnecting(true);
       let settled = false;
       cancelPendingReconnect = () => {
@@ -188,35 +239,55 @@ export function useGameSocket(): UseGameSocketReturn {
         }
       }, ACK_TIMEOUT_MS);
 
+      const settle = (res: RoomAck) => {
+        if (settled) return;
+        settled = true;
+        shouldRestoreRef.current = false;
+        if (reconnectTimer !== null) {
+          window.clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        cancelPendingReconnect = null;
+        finishReconnect(saved, res);
+      };
+
       socket.emit(
         'room:reconnect',
-        { code: saved.roomCode, sessionToken: saved.sessionToken },
+        {
+          code: saved.roomCode,
+          sessionToken: saved.sessionToken,
+          onlyIfAway: stored?.fromDevice ?? false,
+        },
         (res) => {
-          if (settled) {
+          if (settled) return;
+          if (!res.ok && res.error === 'unauthorized' && saved.nickname) {
+            // The lobby seat expired while this phone was away: take a new one
+            socket.emit(
+              'room:join',
+              {
+                code: saved.roomCode,
+                nickname: saved.nickname,
+                avatar: saved.avatar ?? 'wolf',
+              },
+              settle,
+            );
             return;
           }
-          settled = true;
-          if (reconnectTimer !== null) {
-            window.clearTimeout(reconnectTimer);
-            reconnectTimer = null;
-          }
-          cancelPendingReconnect = null;
-          setReconnecting(false);
-          if (!res.ok) {
-            if (
-              res.error === 'wrong_code' ||
-              res.error === 'unauthorized' ||
-              res.error === 'host_left'
-            ) {
-              sessionRef.current = null;
-              clearSavedSession();
-              if (res.error !== 'host_left') {
-                setError(null);
-              }
-            }
-          }
+          settle(res);
         },
       );
+    };
+
+    // Leaving the page: tell the server now instead of waiting for its ping timeout
+    const handlePageHide = () => {
+      socket.disconnect();
+    };
+
+    // Restored from the back/forward cache: this page may predate the seat it should show
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      shouldRestoreRef.current = true;
+      socket.connect();
     };
 
     const handleDisconnect = () => {
@@ -242,8 +313,8 @@ export function useGameSocket(): UseGameSocketReturn {
     };
 
     const handleRoomClosed = (payload: { reason: 'host_left' | 'idle_timeout' }) => {
+      clearSavedSession(sessionRef.current);
       sessionRef.current = null;
-      clearSavedSession();
       setReconnecting(false);
       setPlayerView((prev) =>
         prev
@@ -256,6 +327,8 @@ export function useGameSocket(): UseGameSocketReturn {
       );
     };
 
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
     socket.on('connect', handleConnect);
     socket.on('disconnect', handleDisconnect);
     socket.on('connect_error', handleConnectError);
@@ -265,6 +338,8 @@ export function useGameSocket(): UseGameSocketReturn {
 
     return () => {
       clearPendingReconnect();
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('connect_error', handleConnectError);
@@ -290,7 +365,7 @@ export function useGameSocket(): UseGameSocketReturn {
       { ok: false, error: 'unauthorized' },
     );
     if (res.ok) {
-      const nextSession = { roomCode: res.code, sessionToken: res.sessionToken };
+      const nextSession = { roomCode: res.code, sessionToken: res.sessionToken, nickname, avatar };
       sessionRef.current = nextSession;
       writeSavedSession(nextSession);
       setError(null);
@@ -309,7 +384,7 @@ export function useGameSocket(): UseGameSocketReturn {
         { ok: false, error: 'wrong_code' },
       );
       if (res.ok) {
-        const nextSession = { roomCode: res.code, sessionToken: res.sessionToken };
+        const nextSession = { roomCode: res.code, sessionToken: res.sessionToken, nickname, avatar };
         sessionRef.current = nextSession;
         writeSavedSession(nextSession);
         setError(null);
@@ -344,8 +419,8 @@ export function useGameSocket(): UseGameSocketReturn {
 
   const leaveRoom = useCallback(() => {
     const wasClosed = playerViewRef.current?.phase === 'CLOSED';
+    clearSavedSession(sessionRef.current);
     sessionRef.current = null;
-    clearSavedSession();
     setPlayerView(null);
     setError(null);
     setReconnecting(false);
@@ -369,6 +444,10 @@ export function useGameSocket(): UseGameSocketReturn {
       setError({ code: res.error });
     }
     return res;
+  }, []);
+
+  const updateVoteMode = useCallback((voteMode: VoteMode) => {
+    socketRef.current?.emit('lobby:updateVoteMode', { voteMode });
   }, []);
 
   const startGame = useCallback(async (): Promise<ActionAck> => {
@@ -445,6 +524,7 @@ export function useGameSocket(): UseGameSocketReturn {
       leaveRoom,
       toggleReady,
       updateRoles,
+      updateVoteMode,
       startGame,
       markRevealReady,
       submitNightAction,
@@ -465,6 +545,7 @@ export function useGameSocket(): UseGameSocketReturn {
       leaveRoom,
       toggleReady,
       updateRoles,
+      updateVoteMode,
       startGame,
       markRevealReady,
       submitNightAction,

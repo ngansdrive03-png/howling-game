@@ -111,7 +111,7 @@ describe('i18n dictionary and t()', () => {
 
   it('interpolates runtime parameters cleanly', () => {
     expect(t('en', 'night.shared.eyebrow', { step: 2, total: 6 })).toBe('YOUR TURN · STEP 2 OF 6');
-    expect(t('vi', 'night.shared.eyebrow', { step: 2, total: 6 })).toBe('LƯỢT CỦA BẠN · BƯỚC 2/6');
+    expect(t('vi', 'night.shared.eyebrow', { step: 2, total: 6 })).toBe('LƯỢT CỦA BẠN · VAI TRÒ 2/6');
     expect(
       t('en', 'results.summary.village', {
         name: 'Morgan',

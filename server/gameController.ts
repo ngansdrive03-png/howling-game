@@ -24,6 +24,10 @@ import { RoomManager } from './roomManager';
 
 export const DEFAULT_STEP_DURATION_MS = 15_000;
 export const DEFAULT_DISCUSSION_DURATION_MS = 300_000;
+/** How long a disconnected guest keeps their lobby seat. */
+export const DEFAULT_LOBBY_GRACE_MS = 60_000;
+/** How long Reveal and Vote wait for a disconnected player before continuing without them. */
+export const DEFAULT_ROUND_GRACE_MS = 30_000;
 
 export interface TransportSink {
   emitToSocket: <E extends keyof ServerToClientEvents>(
@@ -37,6 +41,8 @@ export interface TransportSink {
 export interface GameControllerOptions {
   stepDurationMs?: number;
   discussionDurationMs?: number;
+  lobbyGraceMs?: number;
+  roundGraceMs?: number;
   rng?: () => number;
   now?: () => number;
 }
@@ -45,6 +51,10 @@ export class GameController {
   private readonly stepTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly discussionTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
+  private readonly absenceTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  private readonly lobbyGraceMs: number;
+  private readonly roundGraceMs: number;
   private readonly stepDurationMs: number;
   private readonly discussionDurationMs: number;
   private readonly rng: () => number;
@@ -57,6 +67,8 @@ export class GameController {
   ) {
     this.stepDurationMs = options.stepDurationMs ?? DEFAULT_STEP_DURATION_MS;
     this.discussionDurationMs = options.discussionDurationMs ?? DEFAULT_DISCUSSION_DURATION_MS;
+    this.lobbyGraceMs = options.lobbyGraceMs ?? DEFAULT_LOBBY_GRACE_MS;
+    this.roundGraceMs = options.roundGraceMs ?? DEFAULT_ROUND_GRACE_MS;
     this.rng = options.rng ?? Math.random;
     this.now = options.now ?? (() => Date.now());
 
@@ -102,7 +114,7 @@ export class GameController {
 
   handleReconnect(
     socketId: string,
-    payload: { code?: unknown; sessionToken?: unknown } | undefined,
+    payload: { code?: unknown; sessionToken?: unknown; onlyIfAway?: unknown } | undefined,
   ): RoomAck {
     const res = this.roomManager.reconnectPlayer(socketId, payload);
     if (!res.ok) {
@@ -111,6 +123,7 @@ export class GameController {
     }
 
     this.broadcastViews(res.room);
+    this.settleAbsences(res.room);
     return {
       ok: true,
       code: res.room.code,
@@ -130,6 +143,7 @@ export class GameController {
     }
 
     this.broadcastViews(result.room);
+    this.settleAbsences(result.room);
   }
 
   handleDisconnect(socketId: string): void {
@@ -137,6 +151,7 @@ export class GameController {
     if (!disconnected) return;
 
     this.broadcastViews(disconnected.room);
+    this.settleAbsences(disconnected.room);
   }
 
   handleToggleReady(socketId: string): void {
@@ -190,6 +205,28 @@ export class GameController {
     return { ok: true };
   }
 
+  handleUpdateVoteMode(
+    socketId: string,
+    payload: { voteMode?: unknown } | undefined,
+  ): ActionAck {
+    const binding = this.roomManager.getBindingBySocket(socketId);
+    if (!binding || binding.player.id !== binding.room.hostId) {
+      this.emitError(socketId, 'unauthorized');
+      return { ok: false, error: 'unauthorized' };
+    }
+
+    const { room } = binding;
+    const voteMode = payload?.voteMode;
+    if (room.phase !== 'LOBBY' || (voteMode !== 'blind' && voteMode !== 'open')) {
+      return { ok: false, error: 'invalid_action' };
+    }
+
+    room.voteMode = voteMode;
+    this.roomManager.touchRoom(room.code);
+    this.broadcastViews(room);
+    return { ok: true };
+  }
+
   handleStartGame(socketId: string): ActionAck {
     const binding = this.roomManager.getBindingBySocket(socketId);
     if (!binding) {
@@ -214,7 +251,7 @@ export class GameController {
       return { ok: false, error: 'min_players' };
     }
 
-    if (!room.players.every((p) => p.isHost || p.ready)) {
+    if (!room.players.every((p) => p.isHost || (p.ready && p.connected))) {
       this.emitError(socketId, 'not_ready');
       return { ok: false, error: 'not_ready' };
     }
@@ -244,18 +281,9 @@ export class GameController {
     room.round.revealReady[player.id] = true;
     this.roomManager.touchRoom(room.code);
 
-    const allReady = room.players.every((p) => Boolean(room.round!.revealReady[p.id]));
-    if (!allReady) {
+    if (!this.settleAbsences(room)) {
       this.broadcastViews(room);
-      return;
     }
-
-    if (isNightComplete(room.round)) {
-      this.enterDiscussPhase(room);
-      return;
-    }
-
-    this.enterNightPhase(room);
   }
 
   handleSubmitNightAction(socketId: string, payload: NightActionInput | undefined): ActionAck {
@@ -358,18 +386,9 @@ export class GameController {
 
     this.roomManager.touchRoom(room.code);
 
-    const allVoted = room.players.every((p) => Boolean(room.round!.votes[p.id]));
-    if (allVoted) {
-      const results = resolveResults(room.round);
-      room.round = {
-        ...room.round,
-        eliminatedIds: [...results.eliminatedIds],
-        results,
-      };
-      room.phase = 'RESULTS';
+    if (!this.settleAbsences(room)) {
+      this.broadcastViews(room);
     }
-
-    this.broadcastViews(room);
     return { ok: true };
   }
 
@@ -401,14 +420,21 @@ export class GameController {
     room.phase = 'LOBBY';
     for (const p of room.players) {
       p.ready = p.isHost;
+      // Restart the lobby grace period for anyone still away from the last round
+      if (!p.connected) p.disconnectedAt = this.now();
     }
 
     this.roomManager.touchRoom(room.code);
     this.broadcastViews(room);
+    this.settleAbsences(room);
     return { ok: true };
   }
 
   close(): void {
+    for (const timer of this.absenceTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.absenceTimers.clear();
     for (const timer of this.stepTimers.values()) {
       clearTimeout(timer);
     }
@@ -417,6 +443,76 @@ export class GameController {
     }
     this.stepTimers.clear();
     this.discussionTimers.clear();
+  }
+
+  /**
+   * Stops disconnected players from blocking the room: frees expired lobby seats, and lets
+   * Reveal / Vote continue once everyone still missing has been gone past the grace period.
+   * Re-arms itself for the next expiry. Returns true if it already broadcast a new state.
+   */
+  private settleAbsences(room: RoomState): boolean {
+    this.clearAbsenceTimer(room.code);
+
+    if (room.phase === 'LOBBY') {
+      const removed = this.roomManager.removeExpiredLobbyGuests(room, this.lobbyGraceMs);
+      if (removed) this.broadcastViews(room);
+      this.armAbsenceTimer(
+        room,
+        room.players.filter((p) => !p.isHost && !p.connected),
+        this.lobbyGraceMs,
+      );
+      return removed;
+    }
+
+    if (!room.round || (room.phase !== 'REVEAL' && room.phase !== 'VOTE')) return false;
+
+    const done = room.phase === 'REVEAL' ? room.round.revealReady : room.round.votes;
+    const pending = room.players.filter((p) => !done[p.id]);
+    if (pending.length > 0) {
+      // Someone present still has to act, or nobody is here to continue with
+      if (pending.some((p) => p.connected) || !room.players.some((p) => p.connected)) return false;
+
+      const cutoff = this.now() - this.roundGraceMs;
+      const waitingFor = pending.filter((p) => (p.disconnectedAt ?? 0) > cutoff);
+      if (waitingFor.length > 0) {
+        this.armAbsenceTimer(room, waitingFor, this.roundGraceMs);
+        return false;
+      }
+    }
+
+    if (room.phase === 'VOTE') {
+      this.enterResultsPhase(room);
+    } else if (isNightComplete(room.round)) {
+      this.enterDiscussPhase(room);
+    } else {
+      this.enterNightPhase(room);
+    }
+    return true;
+  }
+
+  private armAbsenceTimer(room: RoomState, absent: RoomPlayer[], graceMs: number): void {
+    if (absent.length === 0) return;
+    const nextExpiry = Math.min(...absent.map((p) => (p.disconnectedAt ?? 0) + graceMs));
+    const timer = setTimeout(
+      () => {
+        this.absenceTimers.delete(room.code);
+        this.settleAbsences(room);
+      },
+      Math.max(1, nextExpiry - this.now()),
+    );
+    this.absenceTimers.set(room.code, timer);
+  }
+
+  private enterResultsPhase(room: RoomState): void {
+    if (!room.round) return;
+    const results = resolveResults(room.round);
+    room.round = {
+      ...room.round,
+      eliminatedIds: [...results.eliminatedIds],
+      results,
+    };
+    room.phase = 'RESULTS';
+    this.broadcastViews(room);
   }
 
   private enterNightPhase(room: RoomState): void {
@@ -507,6 +603,7 @@ export class GameController {
     room.phase = 'VOTE';
     room.round.discussionEndsAt = null;
     this.broadcastViews(room);
+    this.settleAbsences(room);
   }
 
   private broadcastViews(room: RoomState): void {
@@ -565,7 +662,16 @@ export class GameController {
     }
   }
 
+  private clearAbsenceTimer(code: string): void {
+    const timer = this.absenceTimers.get(code);
+    if (timer) {
+      clearTimeout(timer);
+      this.absenceTimers.delete(code);
+    }
+  }
+
   private clearRoomTimers(code: string): void {
+    this.clearAbsenceTimer(code);
     this.clearStepTimer(code);
     this.clearDiscussionTimer(code);
   }

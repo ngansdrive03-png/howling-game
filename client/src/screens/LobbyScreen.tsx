@@ -6,16 +6,18 @@ import { PlayerCard } from '@/components/PlayerCard';
 import { RoleStepper } from '@/components/RoleStepper';
 import { RoleTile } from '@/components/RoleTile';
 import type { SocketErrorState } from '@/hooks/useGameSocket';
+import { VoteModePicker } from '@/components/VoteModePicker';
 import { useLanguage } from '@/hooks/useLanguage';
 import { formatPlayerWord, getRoleName } from '@shared/i18n/index';
 import { CENTRE_CARD_COUNT, MAX_PLAYERS, MIN_PLAYERS, ROLE_IDS, ROLE_META } from '@shared/roles';
-import type { ActionAck, PlayerView, RoleId } from '@shared/types';
+import type { ActionAck, PlayerView, RoleId, VoteMode } from '@shared/types';
 
 export interface LobbyScreenProps {
   playerView: PlayerView;
   onLeaveRoom: () => void;
   onToggleReady: () => void;
   onUpdateRoles: (deck: RoleId[]) => Promise<ActionAck>;
+  onUpdateVoteMode: (voteMode: VoteMode) => void;
   onStartGame: () => Promise<ActionAck>;
   serverError?: SocketErrorState | null;
   onClearError?: () => void;
@@ -90,6 +92,7 @@ export function LobbyScreen({
   onLeaveRoom,
   onToggleReady,
   onUpdateRoles,
+  onUpdateVoteMode,
   onStartGame,
   serverError,
   onClearError,
@@ -242,7 +245,9 @@ export function LobbyScreen({
 
   const me = playerView.players.find((p) => p.id === playerView.myPlayerId);
   const amReady = Boolean(me?.ready);
-  const unreadyGuests = playerView.players.filter((p) => !p.isHost && !p.ready).length;
+  const unreadyGuests = playerView.players.filter(
+    (p) => !p.isHost && !(p.ready && p.connected),
+  ).length;
   const activeEditRoles = ROLE_IDS.filter((roleId) => (draftCounts[roleId] ?? 0) > 0);
   const extraRoles = ROLE_IDS.filter((roleId) => (draftCounts[roleId] ?? 0) === 0);
 
@@ -477,6 +482,13 @@ export function LobbyScreen({
               </>
             )}
           </section>
+        )}
+
+        {!isClosed && !isEditingRoles && (
+          <VoteModePicker
+            value={playerView.voteMode}
+            onChange={playerView.isHost ? onUpdateVoteMode : undefined}
+          />
         )}
 
         {/* Footer CTA */}

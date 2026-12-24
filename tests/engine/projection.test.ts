@@ -48,6 +48,7 @@ function makeRoom(phase: GamePhase): RoomState {
     hostId: 'p1',
     players,
     selectedDeck: deck,
+    voteMode: 'blind',
     round,
     roundNumber: 1,
     createdAt: 1700000000000,
@@ -92,6 +93,7 @@ describe('getPlayerView zero-leak projection', () => {
           submittedCount: 3,
           totalPlayers: 6,
           myTargetId: 'p2',
+          openVotes: null,
         });
         expect(JSON.stringify(view.vote)).not.toContain('p5');
       } else {
@@ -185,6 +187,7 @@ describe('getPlayerView zero-leak projection', () => {
       hostId: 'dg',
       players,
       selectedDeck: deck,
+      voteMode: 'blind',
       round,
       roundNumber: 1,
       createdAt: 1,
@@ -211,6 +214,16 @@ describe('getPlayerView zero-leak projection', () => {
     expect(peekedView.night?.knowledge?.peekedPlayer).toEqual({
       playerId: 'p3',
       role: 'werewolf',
+    });
+  });
+
+  it('exposes who voted for whom only in open vote mode', () => {
+    const room = makeRoom('VOTE');
+    expect(getPlayerView(room, 'p4').vote?.openVotes).toBeNull();
+    expect(getPlayerView({ ...room, voteMode: 'open' }, 'p4').vote?.openVotes).toEqual({
+      p1: 'p2',
+      p2: 'p5',
+      p3: 'p2',
     });
   });
 

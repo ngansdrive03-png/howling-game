@@ -58,7 +58,7 @@ export function AvatarPicker({
               className="flex flex-col items-center gap-[8px] pt-[4px] pb-[2px] min-h-[44px] cursor-pointer group focus-visible:rounded-[var(--radius-12)]"
             >
               <span
-                className={`w-[44px] h-[44px] min-[380px]:w-[48px] min-[380px]:h-[48px] rounded-full overflow-hidden flex items-center justify-center transition-all ${
+                className={`w-[44px] h-[44px] min-[380px]:w-[50px] min-[380px]:h-[50px] rounded-full overflow-hidden flex items-center justify-center transition-all ${
                   isSelected
                     ? 'ring-2 ring-[var(--color-avatar-border-select)]'
                     : 'group-hover:ring-1 group-hover:ring-[var(--color-border-select)]/60'
@@ -74,7 +74,7 @@ export function AvatarPicker({
                 />
               </span>
               <span
-                className={`w-full text-center text-[13px] sm:text-[14px] leading-[21px] font-medium truncate transition-colors ${
+                className={`w-full text-center text-[14px] leading-[21px] font-medium truncate transition-colors ${
                   isSelected
                     ? 'text-[var(--color-contents-select)]'
                     : 'text-[var(--color-contents-secondary)] group-hover:text-[var(--color-contents-primary)]'
