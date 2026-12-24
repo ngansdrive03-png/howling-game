@@ -5,7 +5,7 @@ export const vi: Record<TranslationKey, string> = {
   'locale.label': 'VI',
   'nav.leave': 'Thoát',
   'nav.privateRoom': 'Private-Room',
-  'nav.inviteOnly': 'Invite-Only',
+  'nav.inviteOnly': 'Invite-only',
   'modal.leaveHostTitle': 'Đóng phòng?',
   'modal.leaveHostBody': 'Thoát sẽ đóng phòng với tất cả người chơi đang chờ.',
   'modal.leaveHostConfirm': 'Thoát & đóng',
@@ -23,7 +23,7 @@ export const vi: Record<TranslationKey, string> = {
   'home.subtitle': 'Ai cũng là Dân Thường cho đến khi là Sói.',
   'home.createRoom': 'Tạo phòng',
   'home.joinRoom': 'Tham gia phòng',
-  'home.metaLine': '3–15 người · 10+ phút · Ver 1.0',
+  'home.metaLine': '3–15 người · 10+ phút · Ver 1.1',
   'home.footerNote': 'Không cần tạo tài khoản. Xộn lào giỏi là đủ rồi.',
 
   // Create & Join

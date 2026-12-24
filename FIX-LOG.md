@@ -1,5 +1,11 @@
 # Howling — Fix Log
 
+## 2026-12-25 · Ver 1.1 release
+Live at `howling.onrender.com`. Includes both 2026-12-25 sections below (`99fd12d`), first deployed the same day.
+
+- **Version (`en.ts`, `vi.ts`, `package.json`):** Home screen label `Ver 1.0` → `Ver 1.1`; package version `1.1.0`.
+- **Invite pill (`shared/i18n/vi.ts`):** `Invite-Only` → `Invite-only`, matching Figma and the English copy.
+
 ## 2026-12-25 · Playtest fixes & open voting
 Source: playtest feedback (no Figma node; the vote-style picker, voter avatars and voter list still need a design pass)
 

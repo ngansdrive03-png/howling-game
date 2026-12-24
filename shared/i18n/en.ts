@@ -21,7 +21,7 @@ export const en = {
   'home.subtitle': 'A village of friends. A night of secrets. Who will you believe?',
   'home.createRoom': 'Create room',
   'home.joinRoom': 'Join room',
-  'home.metaLine': '3–15 players · 10 minutes+ · Ver 1.0',
+  'home.metaLine': '3–15 players · 10 minutes+ · Ver 1.1',
   'home.footerNote': 'No account needed. Just bring your best bluff.',
 
   // Create & Join
