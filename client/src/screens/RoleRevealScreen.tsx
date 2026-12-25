@@ -60,7 +60,7 @@ export function RoleRevealScreen({ playerView, onMarkRevealReady }: RoleRevealSc
       <NavBar variant="roomCode" roomCode={playerView.code} />
       <PhasesBar activePhase="REVEAL" className="px-[20px]" />
 
-      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center gap-[16px]">
+      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center gap-[20px]">
         <div className="w-full flex flex-col items-center text-center">
           <h1 className="w-full font-serif-display text-[28px] leading-[34px] font-medium text-[var(--color-contents-primary)]">
             {isHidden ? t('reveal.hidden.title') : t('reveal.title')}
@@ -70,22 +70,24 @@ export function RoleRevealScreen({ playerView, onMarkRevealReady }: RoleRevealSc
           </p>
         </div>
 
-        {isHidden ? (
-          <GameCard variant="faceDown" size="hero" />
-        ) : (
-          <GameCard variant="revealed" size="hero" role={reveal.myRole} />
-        )}
+        <div className="flex-1 w-full flex flex-col items-center justify-center gap-[20px]">
+          {isHidden ? (
+            <GameCard variant="faceDown" size="hero" />
+          ) : (
+            <GameCard variant="revealed" size="hero" role={reveal.myRole} />
+          )}
 
-        {!isHidden && (
-          <div className="w-full flex flex-col items-center text-center gap-[5px]">
-            <h2 className="w-full font-serif-display text-[24px] leading-[30px] font-medium text-[var(--color-contents-primary)]">
-              {getRoleTagline(locale, reveal.myRole)}
-            </h2>
-            <p className="w-full text-[12px] leading-[18px] font-normal text-[var(--color-contents-secondary)]">
-              {getRoleBody(locale, reveal.myRole)}
-            </p>
-          </div>
-        )}
+          {!isHidden && (
+            <div className="w-full flex flex-col items-center text-center gap-[5px]">
+              <h2 className="w-full font-serif-display text-[24px] leading-[30px] font-medium text-[var(--color-contents-primary)]">
+                {getRoleTagline(locale, reveal.myRole)}
+              </h2>
+              <p className="w-full text-[12px] leading-[18px] font-normal text-[var(--color-contents-secondary)]">
+                {getRoleBody(locale, reveal.myRole)}
+              </p>
+            </div>
+          )}
+        </div>
 
         <div className="w-full">
           {isHidden ? (

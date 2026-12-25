@@ -85,8 +85,8 @@ export function CreateRoomScreen({
         }}
       />
 
-      <main className="flex-1 px-[20px] pt-[18px] pb-[24px]">
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[20px] w-full">
+      <main className="flex-1 px-[20px] pt-[18px] pb-[20px] flex flex-col">
+        <form onSubmit={handleSubmit} noValidate className="flex-1 flex flex-col gap-[20px] w-full">
           <div className="flex flex-col gap-[14px] w-full">
             <Input
               label={t('join.nicknameLabel')}
@@ -108,6 +108,7 @@ export function CreateRoomScreen({
             disabled={isActionDisabled}
             hintText={fallbackError ?? t('create.ctaHint')}
             hintVariant={fallbackError ? 'error' : 'default'}
+            wrapperClassName="mt-auto"
           >
             {t('home.createRoom')}
           </Button>

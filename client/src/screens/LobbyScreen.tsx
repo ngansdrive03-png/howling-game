@@ -308,7 +308,7 @@ export function LobbyScreen({
         }}
       />
 
-      <main className="flex-1 px-[20px] pb-[24px] flex flex-col gap-[18px]">
+      <main className="flex-1 px-[20px] pb-[20px] flex flex-col gap-[20px]">
         {/* Header & Room Code Card */}
         <section className="flex flex-col gap-[8px] w-full">
           <h1 className="font-serif-display text-[28px] leading-[34px] font-medium text-[var(--color-contents-primary)]">
@@ -492,7 +492,7 @@ export function LobbyScreen({
         )}
 
         {/* Footer CTA */}
-        <section className="w-full">
+        <section className="mt-auto w-full">
           {isClosed ? (
             <Button
               variant="primary"

@@ -60,7 +60,7 @@ export function PlayerSelectGrid({
   }
 
   return (
-    <div className={`flex flex-col gap-[10px] w-full ${className}`}>
+    <div className={`flex flex-col gap-[8px] w-full ${className}`}>
       <div className="flex items-center justify-between gap-2 w-full">
         <span className="text-[14px] leading-[21px] font-medium text-[var(--color-contents-primary)]">
           {resolvedHeader}
@@ -85,7 +85,7 @@ export function PlayerSelectGrid({
             return (
               <div
                 key={player.id}
-                className="bg-[var(--color-input-bg)] border border-transparent rounded-[var(--radius-12)] flex flex-col min-w-0"
+                className="relative bg-[var(--color-input-bg)] border border-transparent rounded-[var(--radius-12)] flex flex-col min-w-0"
               >
                 <div
                   aria-disabled="true"
@@ -99,11 +99,18 @@ export function PlayerSelectGrid({
                     height={48}
                     className="w-[48px] h-[48px] rounded-full shrink-0 opacity-75"
                   />
-                  <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
+                  <div className="flex-1 min-w-0 min-h-[43px] flex flex-col gap-[4px]">
                     <p className="truncate text-[14px] leading-[21px] font-semibold text-[var(--color-input-text-secondary)]">
                       {player.nickname}
                     </p>
-                    <p className="truncate text-[12px] leading-[18px] font-normal text-[var(--color-input-text-secondary)]">
+                    {/* Votes take this row; the dimmed card still marks it as yours */}
+                    <p
+                      className={
+                        voterStack
+                          ? 'sr-only'
+                          : 'truncate text-[12px] leading-[18px] font-normal text-[var(--color-input-text-secondary)]'
+                      }
+                    >
                       {t('night.cards.you')}
                     </p>
                   </div>
@@ -116,7 +123,7 @@ export function PlayerSelectGrid({
           return (
             <div
               key={player.id}
-              className={`bg-[var(--color-input-bg)] border rounded-[var(--radius-12)] flex flex-col min-w-0 transition-colors ${
+              className={`relative bg-[var(--color-input-bg)] border rounded-[var(--radius-12)] flex flex-col min-w-0 transition-colors ${
                 isSelected
                   ? 'border-[var(--color-input-border-select)]'
                   : 'border-[var(--color-input-border-default)] hover:border-[var(--color-border-select)]/60'
@@ -140,12 +147,12 @@ export function PlayerSelectGrid({
                     height={50}
                     className="w-[50px] h-[50px] rounded-full shrink-0"
                   />
-                  {/* Always two rows tall, so the name stays in the top row with or without a tag below */}
+                  {/* Always two rows tall, so the name stays in the top row. The row below holds the votes, or a tag */}
                   <div className="flex-1 min-w-0 min-h-[43px] flex flex-col gap-[4px]">
                     <p className="truncate text-[14px] leading-[21px] font-semibold text-[var(--color-input-text-primary)]">
                       {player.nickname}
                     </p>
-                    {isSelected ? (
+                    {voterStack ? null : isSelected ? (
                       <span className="truncate text-[12px] leading-[18px] font-semibold text-[var(--color-contents-select)]">
                         {resolvedTag}
                       </span>

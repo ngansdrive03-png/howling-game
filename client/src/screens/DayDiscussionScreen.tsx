@@ -63,19 +63,20 @@ export function DayDiscussionScreen({
       <NavBar variant="roomCode" roomCode={playerView.code} />
       <PhasesBar activePhase="DISCUSS" className="px-[20px]" />
 
-      <div className="w-full bg-[var(--color-background-primary)] overflow-hidden shrink-0 mt-[20px]">
+      {/* Takes the height the text leaves free, up to the full picture, so the button stays on screen */}
+      <div className="relative w-full overflow-hidden mt-[12px] basis-[78px] grow-[999] shrink-0 max-h-[min(59vw,254px)]">
         <img
           src={ARTWORK_ASSETS.villagePanorama}
           alt=""
           aria-hidden="true"
           width={390}
           height={230}
-          className="w-full h-auto block select-none"
+          className="absolute inset-0 w-full h-full object-cover object-[50%_40%] select-none"
         />
       </div>
 
-      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center justify-between gap-[18px]">
-        <div className="w-full flex flex-col items-center gap-[18px]">
+      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center justify-between gap-[20px]">
+        <div className="w-full flex flex-col items-center gap-[20px]">
           <div className="w-full flex flex-col items-center text-center gap-[4px]">
             <h1 className="w-full font-serif-display text-[34px] leading-[42.5px] font-medium text-[var(--color-contents-primary)]">
               {t('day.title')}
@@ -92,9 +93,10 @@ export function DayDiscussionScreen({
             <p className="w-full text-[14px] leading-[21px] font-medium uppercase text-[var(--color-contents-accent)]">
               {t('day.timerLabel')}
             </p>
+            {/* Bottom padding offsets old-style digits (3, 4, 5, 7, 9), which hang below the line */}
             <p
               aria-live="off"
-              className="w-full font-sc-display text-[60px] leading-[1] pb-[6px] font-normal tabular-nums text-[var(--color-contents-primary)]"
+              className="w-full font-sc-display text-[60px] leading-[1] pb-[20px] font-normal tabular-nums text-[var(--color-contents-primary)]"
             >
               {formattedTime}
             </p>

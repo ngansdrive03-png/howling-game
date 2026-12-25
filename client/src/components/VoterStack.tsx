@@ -4,7 +4,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { formatVotes } from '@shared/i18n/index';
 import type { PublicPlayerView } from '@shared/types';
 
-const MAX_STACKED_AVATARS = 4;
+const MAX_STACKED_AVATARS = 3;
 
 export interface VoterStackProps {
   targetName: string;
@@ -12,8 +12,9 @@ export interface VoterStackProps {
 }
 
 /**
- * Open voting: overlapping voter avatars plus the vote total, at a fixed height however many
- * votes arrive. Tapping opens the full name list, since avatars repeat across players.
+ * Open voting: overlapping voter avatars plus the vote count, laid over the empty row under the
+ * player's name so cards never change size. The parent card must be `relative`. The tap area is
+ * 44px tall and starts after the avatar. Tapping opens the full name list, since avatars repeat.
  */
 export function VoterStack({ targetName, voters }: VoterStackProps) {
   const { locale, t } = useLanguage();
@@ -27,23 +28,27 @@ export function VoterStack({ targetName, voters }: VoterStackProps) {
         aria-haspopup="dialog"
         aria-label={t('vote.showVoters', { name: targetName, votes: total })}
         onClick={() => setOpen(true)}
-        className="w-full min-h-[44px] px-[12px] flex items-center justify-between gap-[8px] border-t border-[var(--color-border-primary)] cursor-pointer"
+        className="absolute bottom-0 right-0 left-[72px] h-[44px] pr-[12px] flex items-center gap-[6px] cursor-pointer"
       >
-        <span aria-hidden="true" className="flex items-center">
+        {/* Avatars that do not fit wrap out of sight, so none is ever cut in half */}
+        <span
+          aria-hidden="true"
+          className="flex flex-wrap content-start gap-y-[4px] min-w-0 h-[22px] p-[2px] -m-[2px] overflow-hidden"
+        >
           {voters.slice(0, MAX_STACKED_AVATARS).map((voter, index) => (
             <img
               key={voter.id}
               src={AVATAR_ASSETS[voter.avatar]}
               alt=""
-              width={24}
-              height={24}
-              className={`w-[24px] h-[24px] rounded-full shrink-0 bg-[var(--color-input-bg)] ring-2 ring-[var(--color-input-bg)] ${
-                index > 0 ? 'ml-[-8px]' : ''
+              width={18}
+              height={18}
+              className={`w-[18px] h-[18px] rounded-full shrink-0 bg-[var(--color-input-bg)] ring-2 ring-[var(--color-input-bg)] ${
+                index > 0 ? 'ml-[-5px]' : ''
               }`}
             />
           ))}
         </span>
-        <span className="text-[14px] leading-[21px] font-semibold tabular-nums whitespace-nowrap text-[var(--color-contents-select)]">
+        <span className="text-[12px] leading-[18px] font-semibold tabular-nums whitespace-nowrap text-[var(--color-contents-select)]">
           {total}
         </span>
       </button>

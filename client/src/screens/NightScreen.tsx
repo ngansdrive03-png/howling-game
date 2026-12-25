@@ -124,7 +124,7 @@ export function NightScreen({
 
         {isActive && (
           <div
-            className={`flex-1 w-full flex flex-col items-center gap-[18px] ${
+            className={`flex-1 w-full flex flex-col items-center gap-[20px] ${
               tappableTurn === turnKey ? '' : 'pointer-events-none'
             }`}
           >

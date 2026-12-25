@@ -142,7 +142,7 @@ function NightCentreCardsPicker({
         rightHighlight={statusHighlight}
       />
 
-      <div className="grid grid-cols-3 gap-[10px] py-[8px] w-full justify-items-center">
+      <div className="grid grid-cols-3 gap-[10px] w-full justify-items-center">
         {CENTRE_INDICES.map((idx) => {
           const isSelected = selectedIndices.includes(idx);
           const cardLabel = t('night.cards.cardNumber', { num: idx + 1 });
@@ -180,6 +180,8 @@ interface NightCardComparisonProps {
   rightRole?: RoleId;
   rightCaption: string;
   icon: CardPairIcon;
+  /** Centres the pair in the space above the button; off when more content follows it. */
+  fill?: boolean;
 }
 
 function NightCardComparison({
@@ -190,9 +192,12 @@ function NightCardComparison({
   rightRole,
   rightCaption,
   icon,
+  fill = true,
 }: NightCardComparisonProps) {
   return (
-    <div className="w-full flex items-center justify-center gap-[15px]">
+    <div
+      className={`w-full flex items-center justify-center gap-[15px] ${fill ? 'flex-1' : ''}`}
+    >
       <GameCard
         variant={leftVariant}
         size="compact"
@@ -268,7 +273,12 @@ function NightCardComparison({
 function HideScreenCta({ onHideScreen }: { onHideScreen: () => void }) {
   const { t } = useLanguage();
   return (
-    <Button variant="primary" onClick={onHideScreen} hintText={t('night.cta.timerHint')}>
+    <Button
+      variant="primary"
+      onClick={onHideScreen}
+      hintText={t('night.cta.timerHint')}
+      wrapperClassName="mt-auto"
+    >
       {t('night.cta.hideScreen')}
     </Button>
   );
@@ -364,7 +374,7 @@ export function NightActionPanel({
       .filter((p): p is PublicPlayerView => Boolean(p));
 
     return (
-      <div className="w-full flex flex-col gap-[10px]">
+      <div className="w-full flex flex-col gap-[8px]">
         <NightRevealHeader
           left={t('night.minion.section')}
           right={
@@ -411,7 +421,7 @@ export function NightActionPanel({
               description={t('night.seer.revealPlayer', { name: targetName, role: roleName })}
               secondsRemaining={secondsRemaining}
             />
-            <div className="w-full flex justify-center">
+            <div className="flex-1 w-full flex items-center justify-center">
               <GameCard
                 variant="revealed"
                 size="compact"
@@ -442,7 +452,7 @@ export function NightActionPanel({
               })}
               secondsRemaining={secondsRemaining}
             />
-            <div className="w-full flex items-center justify-center gap-[20px]">
+            <div className="flex-1 w-full flex items-center justify-center gap-[20px]">
               {[first, second].map((item) => (
                 <GameCard
                   key={item.centreIndex}
@@ -547,7 +557,7 @@ export function NightActionPanel({
             />
           </div>
 
-          <div className="w-full flex flex-col items-center gap-[10px]">
+          <div className="mt-auto w-full flex flex-col items-center gap-[6px]">
             <div className="w-full flex flex-col gap-[8px]">
               <Button
                 variant={canSubmit ? 'primary' : 'disabled'}
@@ -654,7 +664,7 @@ export function NightActionPanel({
             }
           />
 
-          <div className="w-full flex flex-col items-center gap-[10px]">
+          <div className="mt-auto w-full flex flex-col items-center gap-[6px]">
             <div className="w-full flex flex-col gap-[8px]">
               <Button
                 variant={canSubmit ? 'primary' : 'disabled'}
@@ -754,7 +764,7 @@ export function NightActionPanel({
             }
           />
 
-          <div className="w-full flex flex-col items-center gap-[10px]">
+          <div className="mt-auto w-full flex flex-col items-center gap-[6px]">
             <div className="w-full flex flex-col gap-[8px]">
               <Button
                 variant={canSubmit ? 'primary' : 'disabled'}
@@ -842,6 +852,7 @@ export function NightActionPanel({
           variant={canSubmitDrunk ? 'primary' : 'disabled'}
           disabled={!canSubmitDrunk}
           hintText={t('night.drunk.ctaHint')}
+          wrapperClassName="mt-auto"
           onClick={() => {
             if (pickedCentre !== undefined) {
               void onSubmitAction({ type: 'drunk_swap', centreIndex: pickedCentre });
@@ -893,6 +904,7 @@ export function NightActionPanel({
             variant={canSubmit ? 'primary' : 'disabled'}
             disabled={!canSubmit}
             hintText={t('night.doppelganger.ctaCopyHint')}
+            wrapperClassName="mt-auto"
             onClick={() => {
               if (targetId) {
                 void onSubmitAction({ type: 'doppelganger_copy', targetPlayerId: targetId });
@@ -951,6 +963,7 @@ export function NightActionPanel({
                 setDoppelgangerContinued(true);
               }}
               hintText={t('night.doppelganger.ctaActiveHint', { role: copiedRoleName })}
+              wrapperClassName="mt-auto"
             >
               {t('night.doppelganger.ctaActive', { role: copiedRoleName })}
             </Button>
@@ -984,6 +997,7 @@ export function NightActionPanel({
           rightRole={copiedRole}
           rightCaption={targetName}
           icon="copy"
+          fill={copiedRole !== 'minion'}
         />
 
         {copiedRole === 'minion' && renderMinionWolvesSection(knowledge?.seenWerewolves ?? [])}
@@ -1011,7 +1025,7 @@ export function NightActionPanel({
             secondsRemaining={secondsRemaining}
           />
 
-          <div className="w-full flex flex-col gap-[10px]">
+          <div className="w-full flex flex-col gap-[8px]">
             <NightRevealHeader
               left={t('night.werewolf.header')}
               right={formatRevealCount(locale, t, fellowWolves.length)}
@@ -1046,7 +1060,7 @@ export function NightActionPanel({
             secondsRemaining={secondsRemaining}
           />
 
-          <div className="w-full flex justify-center">
+          <div className="flex-1 w-full flex items-center justify-center">
             <GameCard
               variant="revealed"
               size="compact"
@@ -1101,7 +1115,7 @@ export function NightActionPanel({
           footerHint={pickedCentre === undefined ? t('night.cards.sectionHint') : undefined}
         />
 
-        <div className="w-full flex flex-col items-center gap-[10px]">
+        <div className="mt-auto w-full flex flex-col items-center gap-[6px]">
           <div className="w-full flex flex-col gap-[8px]">
             <Button
               variant={canPeek ? 'primary' : 'disabled'}
@@ -1167,7 +1181,7 @@ export function NightActionPanel({
           secondsRemaining={secondsRemaining}
         />
 
-        <div className="w-full flex flex-col gap-[10px]">
+        <div className="w-full flex flex-col gap-[8px]">
           <NightRevealHeader
             left={t('night.mason.section')}
             right={
@@ -1220,7 +1234,7 @@ export function NightActionPanel({
           secondsRemaining={secondsRemaining}
         />
 
-        <div className="w-full flex justify-center">
+        <div className="flex-1 w-full flex items-center justify-center">
           <GameCard
             variant="revealed"
             size="compact"

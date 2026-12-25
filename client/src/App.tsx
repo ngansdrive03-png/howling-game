@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { NavBar } from '@/components/NavBar';
 import { useBackGuard, useWakeLock } from '@/hooks/useDeviceGuards';
 import { useGameSocket } from '@/hooks/useGameSocket';
@@ -74,6 +74,14 @@ function AppShell() {
       clearRoomCodeFromUrl();
     }
   }, [playerView]);
+
+  // Every new screen starts at the top. In Night, your own turn starting or ending counts as one.
+  const screenKey = playerView
+    ? `${playerView.roundNumber}-${playerView.phase}-${Boolean(playerView.night?.isMyTurn)}`
+    : entryRoute;
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screenKey]);
 
   const handleOpenCreate = () => {
     clearError();

@@ -1,5 +1,30 @@
 # Howling — Fix Log
 
+## 2026-12-25 · Discussion fits the screen
+Source: simulator check (no Figma node)
+
+- **Village picture (`DayDiscussionScreen.tsx`):** The picture now takes the height left over by the text (78px up to its full size) and is cropped rather than squashed, so the end button and its hint clear the iPhone home bar. Before, the page was about 70px too tall in the full-screen app. Very small phones (375x667) still scroll about 30px.
+- **Countdown (`DayDiscussionScreen.tsx`):** `pb-[6px]` → `pb-[20px]` under the digits. Most digits hang below the line in this font, which left about 37px above and 17px below; now about 37px and 31px. `6` and `8` stand about 12px taller, so the padding sits between the two cases.
+- **Spacing (`DayDiscussionScreen.tsx`):** 20px between sections (was 18) and 12px above the picture (was 20), matching the other pages.
+
+## 2026-12-25 · Open vote card sizes
+Source: user request (no Figma node)
+
+- **Player cards (`PlayerSelectGrid.tsx`, `VoterStack.tsx`):** In open vote every card keeps its original size. Voter avatars (18px, up to 3) and the vote count now sit in the row under the name instead of an added strip, so nothing grows or shifts as votes arrive. Avatars that do not fit are hidden whole; tapping the votes (44px tall area) still lists every name.
+- **Labels on cards with votes:** The votes replace the `Bạn vote` / `Bạn` text. Your pick is shown by the border and filled circle, and your own card by its dimmed style.
+
+## 2026-12-25 · Buttons at the bottom of every page
+Source: user request (no Figma node)
+
+- **Button position (`CreateRoomScreen.tsx`, `JoinRoomScreen.tsx`, `LobbyScreen.tsx`, `RoleRevealScreen.tsx`, `NightActionPanel.tsx`, `VotingScreen.tsx`, `ResultsScreen.tsx`):** The main buttons now sit at the end of the page, within thumb reach. They are not fixed: on pages taller than the screen they scroll with the content. Home and Discussion already worked this way.
+- **Even spacing (same files, plus `NightScreen.tsx`, `PlayerSelectGrid.tsx`):** 20px between sections (was 16, 18 or 20), 10px between cards, 8px between a label and its cards, 6px between buttons and the hint below. Bottom page padding is 20px everywhere (was 20 or 24).
+- **Revealed cards (`NightActionPanel.tsx`, `RoleRevealScreen.tsx`):** Cards are centred in the free space between the header and the button.
+
+## 2026-12-25 · Screens open at the top
+Source: simulator playtest (no Figma node)
+
+- **Scroll position (`App.tsx`):** Each new screen now starts at the top, including when your night turn starts or ends. Before, the lobby opened partway down after Play Again.
+
 ## 2026-12-25 · Home screen support (iPhone)
 Source: user request (no Figma node)
 

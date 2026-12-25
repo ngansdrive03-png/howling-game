@@ -263,7 +263,7 @@ export function ResultsScreen({
         }}
       />
 
-      <main className="flex-1 px-[20px] pt-[12px] pb-[24px] flex flex-col items-center gap-[18px]">
+      <main className="flex-1 px-[20px] pt-[12px] pb-[20px] flex flex-col items-center gap-[20px]">
         <p className="w-full text-center text-[14px] leading-[21px] font-medium uppercase text-[var(--color-contents-accent)]">
           {t('results.eyebrow', { round: roundLabel })}
         </p>
@@ -367,7 +367,7 @@ export function ResultsScreen({
           </p>
         </section>
 
-        <div className="w-full">
+        <div className="mt-auto w-full">
           {playerView.isHost ? (
             <Button
               variant={restarting ? 'disabled' : 'primary'}
