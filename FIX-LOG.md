@@ -1,5 +1,11 @@
 # Howling — Fix Log
 
+## 2026-12-25 · Home screen support (iPhone)
+Source: user request (no Figma node)
+
+- **App icon and manifest (`client/public/`, `client/index.html`):** Adding the site to the home screen now gives a moon icon (existing logo at 50% of the icon height, on `#24213C`) named `Howling` that opens full screen at `/`, not in an old room. No install prompt and no offline mode, on purpose.
+- **Notch and home bar (`tokens.css`, `App.tsx`):** The app shell is padded by the `--safe-*` insets, with a solid strip behind the clock so scrolled content does not show through. The insets are `0` where the browser reports none, so the Figma spacing is unchanged there.
+
 ## 2026-12-25 · Ver 1.1 release
 Live at `howling.onrender.com`. Includes both 2026-12-25 sections below (`99fd12d`), first deployed the same day.
 

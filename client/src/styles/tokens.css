@@ -105,6 +105,12 @@
   --radius-16: 16px;
   --radius-24: 24px;
   --radius-100: 100px;
+
+  /* Notch / home bar insets: 0 in a normal browser tab, set when opened from the home screen */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 @layer base {
@@ -118,6 +124,20 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* Keeps the app clear of the notch and home bar */
+.safe-area {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+/* Solid strip behind the iPhone clock and battery, so scrolled content does not show through */
+.safe-area::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--safe-top);
+  background-color: var(--color-background-primary);
+  z-index: 40;
 }
 
 /* Touch target expansion (>= 44x44px invisible hit area for compact pills/steppers) */

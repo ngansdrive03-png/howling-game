@@ -191,8 +191,8 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--color-background-primary)] text-[var(--color-contents-primary)]">
-      <div className="min-h-dvh w-full max-w-[430px] mx-auto flex flex-col">
+    <div className="safe-area min-h-dvh flex flex-col bg-[var(--color-background-primary)] text-[var(--color-contents-primary)]">
+      <div className="flex-1 w-full max-w-[430px] mx-auto flex flex-col">
         {content}
       </div>
     </div>
